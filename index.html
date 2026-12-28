@@ -2,10 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Puis-je partir ?</title>
 <meta name="description" content="Can I leave now? When your work day is complete, and a door that opens when you can go. Puis-je partir ? L'heure à laquelle votre journée est complète, et une porte qui s'ouvre.">
-<meta name="version" content="0.6.0">
+<meta name="version" content="0.7.0">
 <!-- Nothing may be loaded from, or sent to, anywhere else: the page has to work offline. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; worker-src 'self'">
 <meta name="theme-color" content="#fcfcfa">
@@ -30,14 +30,14 @@ h1{margin:0;font-weight:800;font-size:clamp(40px,12vw,72px);line-height:1.08}
 #line svg{display:block;width:100%;height:100%;overflow:visible}
 #line text{font:600 15px "Shantell Sans",cursive}
 #door{place-self:center;display:grid;justify-items:center;gap:6px;font-weight:700;font-size:19px}
-#door svg{height:clamp(140px,calc(100svh - 512px),380px);overflow:visible}
+#door svg{height:clamp(140px,calc(100svh - 520px),380px);overflow:visible}
+#label{font-size:26px;font-weight:800;line-height:1.2}
 #door text{font:800 16px "Shantell Sans",cursive}
 .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.2s infinite}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 .field{height:48px;border:2.5px solid var(--ink);border-radius:10px 12px 9px 13px;background:none;padding:0 8px}
 input[type=time]{width:114px;font-size:17px}:disabled{opacity:.4}input[type=text]{width:74px;text-align:center}.hm input[type=text]{width:58px}
 input::-webkit-calendar-picker-indicator{display:none}
-select{font:inherit;color:inherit;max-width:170px}
 .day{display:grid;gap:8px;justify-items:center}.next{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px;min-height:50px}
 .set{display:grid;grid-template-columns:repeat(3,minmax(0,118px));gap:8px}.link,.br button,.hm{white-space:nowrap}.set label{font-size:16px;font-weight:600;text-align:center}.set input{display:block;width:100%;padding:0 4px;font-size:16px;text-align:center}
 #oops{margin:0;font-size:16px;color:var(--pencil)}#oops:empty{display:none}
@@ -49,6 +49,7 @@ h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
 .br button{min-height:48px;border:2.5px solid transparent;border-radius:12px 10px 13px 9px;font-weight:600;font-size:17px}
 .br [aria-pressed=true]{border-color:var(--ink);font-weight:800}
 .row small{display:block;font-size:16px;color:var(--pencil)}.bad{margin:0;font-size:16px;font-weight:600}.bad:empty{margin-bottom:-10px}
+#city{width:min(190px,54vw);text-align:left}#found{list-style:none;margin:6px 0 0;padding:0;border:2.5px solid var(--ink);border-radius:12px 10px 13px 9px;overflow:hidden}#found:empty{display:none}#found li{min-height:48px;padding:4px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;cursor:pointer}#found li span{font-size:16px;font-weight:400;color:var(--pencil);text-align:right}#found [aria-selected=true]{background:#e9e9e4}
 .note{margin:4px 0 0;font-size:16px;color:var(--pencil)}
 .ok,#next{background:var(--ink);color:var(--paper);min-height:50px;padding:0 26px;border-radius:14px 12px 15px 11px;font-weight:800}.ok{justify-self:end}#next{padding:0 20px}
 @media(max-width:699px){dialog{margin:auto auto 12px}}
@@ -75,7 +76,8 @@ h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
   <div><div class="row"><label for="bm" data-t="bm"></label><span class="hm"><input class="field" type="text" id="bm" autocomplete="off" enterkeyhint="done"> min</span></div>
   <div class="br" id="br"></div></div>
   <div><div class="row"><label for="mb" data-t="mb"></label><span class="hm"><input class="field" type="text" id="mb" autocomplete="off" enterkeyhint="done"> min</span></div><p class="note" data-t="note"></p></div>
-  <div><div class="row"><label for="city" data-t="city"></label><select class="field" id="city"></select></div>
+  <div><div class="row"><label for="city" data-t="city"></label><input class="field" type="text" id="city" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>
+  <ul id="found" role="listbox" data-a="cities"></ul>
   <button class="link" id="locate" type="button" data-t="locate"></button><p class="note" id="where" aria-live="polite"></p></div>
   <div class="row"><span data-t="lang"></span><div class="br two" id="lang"><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="en" lang="en">English</button></div></div>
 </form></dialog>
@@ -89,48 +91,1542 @@ const WORDS = {
   fr: { name: 'Puis-je partir\u00a0?', settings: 'réglages', undo: 'annuler', arr: 'arrivée', out: 'pause', back: 'retour',
     title: 'Réglages', work: 'Travail', eg: '8.4 ou 8:24', bad: 'Entrez une heure ou une durée comme 8.4 ou 8:24.', lu: 'Pause vers', bm: 'Durée de la pause', mb: 'Pause minimale',
     note: "Une pause plus courte compte comme le minimum. La durée sert en attendant votre vraie pause.",
-    city: 'Soleil à', here: 'ma position', locate: 'utiliser ma position', lang: 'Langue', close: 'Fermer',
+    city: 'Soleil à', cities: 'Villes', none: 'Aucune ville trouvée. Essayez une grande ville proche.', here: 'ma position', locate: 'utiliser ma position', lang: 'Langue', close: 'Fermer',
     hBefore: 'Bonjour\u00a0!', sNone: 'En arrivant maintenant, départ à {a}.', sBefore: 'Départ à {a}.',
     hFree: 'Oui, allez-y\u00a0!', sFree: 'Journée complète. Bonne soirée.', sDone: 'Journée finie à {a}. Bonne soirée.',
-    hEat: 'Bon appétit', sEat: 'Retour à {a}, départ à {b}.', sLong: 'La pause continue. Départ à {a}.',
-    hSoon: 'Presque\u00a0!', sSoon: 'Encore {a}. Départ à {b}.', hNot: 'Pas encore', sNot: 'Départ à {a}, dans {b}.', tomorrow: '{a} demain',
+    hEat: 'Bon appétit', 
+    hSoon: 'Presque\u00a0!', hNot: 'Pas encore', sDay: 'Départ à {a} · {b} sur {c}', tomorrow: '{a} demain',
     line: 'Ligne de la journée : arrivée {a}, pause {b}, départ {c}', lineSun: ', soleil de {a} à {b}', to: '{a} à {b}',
     now: 'maintenant {a}', rise: 'lever {a}', set: 'coucher {a}', exit: 'sortie',
-    lBefore: 'Bonne journée', lFree: 'À demain\u00a0!', lWork: '{a} sur {b}', lShort: ', pause comptée {a}',
+    lBefore: 'Bonne journée', lFree: 'À demain\u00a0!', lLeft: 'Encore {a}', lBack: 'Retour dans {a}', lLate: 'En pause depuis {a}', short: ' · pause comptée {a}',
     arrive: "J'arrive", leave: 'Je pars manger', return: 'Je suis de retour', noBreak: "J'ai oublié ma pause", noReturn: "J'ai oublié mon retour",
     badOut: 'La pause doit être après votre arrivée.', badBack: 'Le retour doit être après le début de la pause.',
     seek: 'Recherche…', found: 'Position gardée dans ce navigateur.', lost: 'Position indisponible. Choisissez une ville.' },
   en: { name: 'Can I leave now?', settings: 'settings', undo: 'undo', arr: 'arrived', out: 'break', back: 'back',
     title: 'Settings', work: 'Work', eg: '8.4 or 8:24', bad: 'Enter a time or a length like 8.4 or 8:24.', lu: 'Break around', bm: 'Break length', mb: 'Minimum break',
     note: 'A shorter break counts as the minimum. The length is used until you enter your real break.',
-    city: 'Sun in', here: 'my location', locate: 'use my location', lang: 'Language', close: 'Close',
+    city: 'Sun in', cities: 'Cities', none: 'No city found. Try a large city nearby.', here: 'my location', locate: 'use my location', lang: 'Language', close: 'Close',
     hBefore: 'Hello!', sNone: 'Arrive now and leave at {a}.', sBefore: 'Leave at {a}.',
     hFree: 'Yes, you can!', sFree: 'All done. Have a good evening.', sDone: 'Done at {a}. Have a good evening.',
-    hEat: 'Enjoy lunch!', sEat: 'Back at {a}, leave at {b}.', sLong: 'Break still going. Leave at {a}.',
-    hSoon: 'Almost!', sSoon: '{a} to go. Leave at {b}.', hNot: 'Not yet', sNot: 'Leave at {a}, in {b}.', tomorrow: '{a} tomorrow',
+    hEat: 'Enjoy lunch!', 
+    hSoon: 'Almost!', hNot: 'Not yet', sDay: 'Leave at {a} · {b} of {c}', tomorrow: '{a} tomorrow',
     line: 'Line of the day: arrived {a}, break {b}, leave {c}', lineSun: ', sun from {a} to {b}', to: '{a} to {b}',
     now: 'now {a}', rise: 'sunrise {a}', set: 'sunset {a}', exit: 'exit',
-    lBefore: 'Have a good day', lFree: 'See you tomorrow!', lWork: '{a} of {b}', lShort: ', break counted as {a}',
+    lBefore: 'Have a good day', lFree: 'See you tomorrow!', lLeft: '{a} to go', lBack: 'Back in {a}', lLate: 'On break for {a}', short: ' · break counted as {a}',
     arrive: "I'm here", leave: "I'm off to lunch", return: "I'm back", noBreak: 'I forgot my break', noReturn: 'I forgot my return',
     badOut: 'The break must be after you arrived.', badBack: 'You must come back after the break starts.',
     seek: 'Searching…', found: 'Location kept in this browser.', lost: 'Location unavailable. Pick a city.' }
 };
-const TOWNS = { 'Genève': 'Geneva', 'Berne': 'Bern', 'Bâle': 'Basel', 'Bruxelles': 'Brussels' };   /* English names, where they differ */
 const w = (k, a, b, c) => WORDS[S.lang][k].replace(/\{(\w)\}/g, (_, x) => ({ a, b, c })[x]);
 const KEY = 'canileavenow';
 let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const ok = (v, lo, hi, otherwise) => Number.isInteger(v) && v >= lo && v <= hi ? v : otherwise;
 const S = { work: ok(store.work, 1, 779, 504), min: ok(store.min, 0, 120, 30), br: ok(store.br, 0, 240, 30), lu: ok(store.lu, 0, 1439, 720), arr: ok(store.arr, 0, 1439, null), out: ok(store.out, 0, 2879, null), back: ok(store.back, 0, 2879, null), day: store.day || '', now: 0 };
-/* Where the sun is: a city from the list, or your position rounded to about 1 km. Until you choose, the city of your time zone. */
-const CITIES = { 'Zurich': [47.37, 8.54], 'Genève': [46.2, 6.14], 'Lausanne': [46.52, 6.63], 'Berne': [46.95, 7.45], 'Bâle': [47.56, 7.59], 'Paris': [48.86, 2.35], 'Lyon': [45.76, 4.84], 'Marseille': [43.3, 5.37], 'Lille': [50.63, 3.06], 'Bruxelles': [50.85, 4.35], 'Luxembourg': [49.61, 6.13] };
-const ZONES = { 'Europe/Zurich': 'Zurich', 'Europe/Paris': 'Paris', 'Europe/Brussels': 'Bruxelles', 'Europe/Luxembourg': 'Luxembourg' };
+/* Where the sun is: a city from the list, or your position rounded to about 1 km. Until you choose, the city of your time zone.
+   The list is src/cities.txt, largest city first: English name|French name if different|country|latitude|longitude, in tenths.
+   City data from GeoNames (geonames.org), CC BY 4.0, shortened, and Natural Earth. */
+const CITIES = `Tokyo||JP|357|1397
+Shanghai||CN|312|1215
+Chongqing||CN|296|1066
+Chengdu||CN|307|1041
+New York City|New York|US|407|-740
+Mexico City|Mexico|MX|194|-991
+Mumbai|Bombay|IN|191|729
+Beijing|Pékin|CN|399|1164
+São Paulo||BR|-235|-466
+Guangzhou|Canton|CN|231|1132
+Shenzhen||CN|225|1141
+Kinshasa||CD|-43|153
+Delhi||IN|287|772
+Istanbul||TR|410|289
+Lagos||NG|65|34
+Kolkata|Calcutta|IN|226|884
+Ho Chi Minh City||VN|108|1066
+Tianjin||CN|391|1172
+Wuhan||CN|306|1143
+Lahore||PK|316|744
+Xi'an||CN|343|1089
+Dhaka|Dacca|BD|237|904
+Buenos Aires||AR|-346|-584
+Los Angeles||US|341|-1182
+Karachi||PK|249|670
+Hangzhou||CN|303|1202
+Cairo|Le Caire|EG|301|312
+Rio de Janeiro||BR|-229|-432
+Osaka||JP|347|1355
+Manila|Manille|PH|146|1210
+Moscow|Moscou|RU|558|376
+Seoul|Séoul|KR|376|1270
+Harbin||CN|458|1266
+Paris||FR|489|23
+Dongguan||CN|230|1137
+Hefei||CN|319|1173
+Johannesburg|Johannesbourg|ZA|-262|280
+Weifang||CN|367|1191
+Nanjing|Nankin|CN|321|1188
+Jakarta||ID|-62|1068
+Shenyang||CN|418|1234
+Foshan||CN|230|1131
+Chicago||US|419|-877
+London|Londres|GB|515|-1
+Bengaluru|Bangalore|IN|130|776
+Jinan||CN|367|1170
+Hanoi|Hanoï|VN|210|1058
+Lima||PE|-120|-770
+Tehran|Téhéran|IR|357|514
+Taipei||TW|251|1215
+Bogotá|Bogota|CO|46|-741
+Dalian||CN|389|1216
+Hong Kong||HK|223|1142
+Baghdad|Bagdad|IQ|333|444
+Wuzhong||CN|380|1062
+Qingdao||CN|361|1204
+Chennai||IN|131|803
+Yantai||CN|375|1214
+Hyderabad||IN|174|785
+Suzhou||CN|313|1206
+Bangkok||TH|138|1005
+Zhengzhou||CN|348|1136
+Ahmedabad||IN|230|726
+Abidjan||CI|54|-40
+Nanning||CN|228|1083
+Kunming||CN|250|1027
+Amaravati||IN|165|805
+Shijiazhuang||CN|380|1145
+Santiago||CL|-335|-706
+Changchun||CN|439|1253
+Sydney||AU|-339|1512
+Singapore|Singapour|SG|13|1039
+Miami||US|258|-802
+Belo Horizonte||BR|-199|-439
+Madrid||ES|404|-37
+Philadelphia|Philadelphie|US|400|-752
+Melbourne||AU|-378|1450
+Dar es Salaam|Dar es Salam|TZ|-68|393
+Saint Petersburg|Saint-Pétersbourg|RU|599|303
+Taiyuan||CN|379|1126
+Alexandria|Alexandrie|EG|312|299
+Toronto||CA|437|-794
+Luanda||AO|-88|132
+Barcelona|Barcelone|ES|414|22
+Kano||NG|120|85
+Dallas||US|328|-968
+Cape Town|Le Cap|ZA|-339|184
+Peshawar||PK|340|716
+Khartoum||SD|156|325
+Zibo||CN|368|1181
+Jeddah|Djeddah|SA|215|392
+Pune||IN|185|739
+Xiamen||CN|245|1181
+Surat|Surate|IN|212|728
+Yangzhou||CN|324|1194
+Huai'an||CN|336|1190
+Chattogram|Chittagong|BD|223|918
+Guiyang||CN|266|1067
+Atlanta||US|337|-844
+Yangon|Rangoun|MM|168|962
+Bao'an||CN|226|1139
+Boston||US|424|-711
+Riyadh|Riyad|SA|247|467
+Houston||US|298|-954
+Kabul|Kaboul|AF|345|692
+Nairobi||KE|-13|368
+Wuxi||CN|316|1203
+Lanzhou||CN|361|1038
+Washington||US|389|-770
+Bamako||ML|126|-80
+Guadalajara||MX|207|-1033
+Detroit|Détroit|US|423|-830
+Fuzhou||CN|261|1193
+Ürümqi||CN|438|876
+Porto Alegre||BR|-300|-512
+Addis Ababa|Addis-Abeba|ET|90|387
+Zaozhuang||CN|349|1176
+Zhongshan||CN|225|1134
+Shantou||CN|234|1167
+Hechi||CN|247|1081
+Faisalabad||PK|314|731
+Dubai|Dubaï|AE|251|553
+Yokohama||JP|354|1396
+Ningbo||CN|299|1215
+Brasília|Brasilia|BR|-158|-479
+Ankara||TR|399|329
+Monterrey||MX|257|-1003
+Montreal|Montréal|CA|455|-736
+Casablanca||MA|336|-76
+Recife||BR|-81|-349
+Ibadan||NG|74|39
+Fortaleza||BR|-37|-385
+Puyang||CN|295|1199
+Phoenix||US|334|-1121
+Zhangzhou||CN|245|1177
+Salvador||BR|-130|-385
+Busan|Pusan|KR|351|1290
+Shiyan||CN|326|1108
+San Francisco||US|378|-1224
+Hohhot||CN|408|1117
+Berlin||DE|525|134
+Tangshan||CN|396|1182
+Rawalpindi||PK|336|730
+Algiers|Alger|DZ|367|31
+Lüliang||CN|375|1111
+Rome||IT|419|125
+Durban||ZA|-299|310
+Anshan||CN|411|1230
+Pyongyang||KP|390|1258
+Medellin|Medellín|CO|62|-756
+Changzhou||CN|318|1200
+Athens|Athènes|GR|380|237
+Nagoya||JP|352|1369
+Kanpur||IN|265|803
+Tel Aviv||IL|321|348
+Datong||CN|401|1133
+Bursa||TR|402|291
+Changsha||CN|282|1130
+Curitiba||BR|-254|-493
+Seattle||US|476|-1223
+Jaipur||IN|269|758
+Huainan||CN|326|1170
+Surabaya||ID|-72|1128
+Incheon||KR|375|1267
+Irvine||US|337|-1178
+Haikou||CN|200|1103
+Caracas||VE|105|-669
+Benoni||ZA|-262|283
+Kyiv|Kiev|UA|505|305
+Milan||IT|455|92
+Stuttgart||DE|488|92
+İzmir|Izmir|TR|384|271
+San Diego||US|327|-1172
+Huizhou||CN|231|1144
+Frankfurt|Francfort|DE|501|87
+Yinchuan||CN|385|1063
+Taichung||TW|241|1207
+Lisbon|Lisbonne|PT|387|-91
+Fukuoka||JP|336|1304
+Campinas||BR|-229|-471
+Quito||EC|-2|-785
+Brisbane||AU|-275|1530
+Kaohsiung||TW|226|1203
+Baotou||CN|407|1098
+Katowice||PL|503|190
+Linyi||CN|351|1183
+Baoding||CN|389|1155
+Aleppo|Alep|SY|362|372
+Guayaquil||EC|-22|-799
+Minhang||CN|311|1214
+Bazhong||CN|319|1067
+Lucknow||IN|268|809
+Abuja||NG|91|75
+Gazipur||BD|240|904
+Wenzhou||CN|280|1207
+Bekasi||ID|-62|1070
+Dakar||SN|147|-174
+Haiphong|Haïphong|VN|209|1067
+Minneapolis||US|450|-933
+Yunfu||CN|229|1120
+Mogadishu|Mogadiscio|SO|20|453
+Xiangtan||CN|278|1129
+Kumasi||GH|67|-16
+Sapporo||JP|431|1414
+Bandung||ID|-69|1076
+Gujranwala||PK|322|742
+George Town||MY|54|1003
+Medan||ID|36|987
+San Juan||PR|185|-661
+Mashhad||IR|363|596
+Xining||CN|366|1018
+Damascus|Damas|SY|335|363
+Daegu||KR|359|1286
+Nagpur||IN|211|791
+Lianshan||CN|408|1209
+Ouagadougou||BF|124|-15
+Tunis||TN|368|102
+Vienna|Vienne|AT|482|164
+Jilin City|Jilin|CN|438|1266
+Omdurman|Omdourman|SD|156|325
+Cali||CO|34|-765
+Perth||AU|-320|1159
+Mannheim||DE|495|85
+Nanchang||CN|287|1159
+Baku|Bakou|AZ|404|499
+Queens||US|407|-738
+Tampa||US|279|-825
+Vancouver||CA|492|-1231
+Denver||US|397|-1050
+Shaoxing||CN|300|1206
+Birmingham||GB|525|-19
+Nantong||CN|320|1209
+Baoshan||CN|314|1215
+Baltimore||US|393|-766
+Sendai||JP|383|1409
+Naples||IT|409|143
+Manchester||GB|535|-22
+Gaziantep||TR|371|374
+Lubumbashi||CD|-117|275
+Manaus||BR|-31|-600
+Lusaka||ZM|-154|283
+Zhuhai||CN|223|1136
+Santo Domingo||DO|185|-699
+St. Louis|Saint-Louis|US|386|-902
+Puebla City|Puebla|MX|190|-982
+Tripoli||LY|329|132
+Lomé||TG|61|12
+Tashkent|Tachkent|UZ|413|692
+Havana|La Havane|CU|231|-824
+Nanchong||CN|308|1061
+Multan||PK|302|715
+Belém||BR|-15|-485
+Depok||ID|-64|1068
+Patna||IN|256|851
+Ordos||CN|396|1098
+Coimbatore||IN|110|770
+Qingyang||CN|357|1076
+Accra||GH|56|-2
+Port Harcourt||NG|48|70
+Pretoria||ZA|-257|282
+Córdoba||AR|-314|-642
+Santa Cruz de la Sierra||BO|-178|-632
+Mbuji-Mayi||CD|-61|236
+Kunshan||CN|314|1210
+Xuzhou||CN|342|1173
+Maracaibo||VE|106|-716
+Kuwait City|Koweït|KW|294|480
+Dammam||SA|264|501
+Hiroshima||JP|344|1324
+Fort Lauderdale||US|261|-801
+Zunyi||CN|277|1069
+Long Beach||US|338|-1182
+Indore||IN|227|758
+Goiânia||BR|-167|-493
+Sanaa||YE|154|442
+La Paz||BO|-165|-682
+Lianyungang||CN|346|1192
+Puning||CN|233|1162
+Port-au-Prince||HT|185|-723
+Brazzaville||CG|-43|153
+Ganzhou||CN|258|1149
+Almaty||KZ|433|769
+Hamburg|Hambourg|DE|536|100
+Songjiang||CN|310|1212
+Nanyang||CN|330|1125
+Bucharest|Bucarest|RO|444|261
+Conakry||GN|95|-137
+Tangerang||ID|-62|1066
+Tijuana||MX|325|-1170
+Hyderabad|Hyderâbâd|PK|254|684
+Beirut|Beyrouth|LB|339|355
+Douala||CM|40|97
+Jieyang||CN|235|1164
+Cleveland||US|415|-817
+Jiading||CN|314|1212
+Tainan||TW|230|1202
+Portland||US|455|-1227
+Asunción|Asuncion|PY|-253|-576
+Kakamega||KE|3|348
+Shangqiu||CN|344|1157
+Kaduna||NG|105|74
+Davao City|Davao|PH|71|1256
+Thāne||IN|192|730
+Pittsburgh||US|404|-800
+Iztapalapa||MX|194|-991
+Diyarbakır||TR|379|402
+Las Vegas||US|362|-1151
+Vadodara||IN|223|732
+Adana||TR|370|353
+Abu Dhabi|Abou Dabi|AE|245|544
+Minsk||BY|539|276
+Kyoto||JP|350|1358
+Palembang||ID|-29|1047
+Sharjah|Charjah|AE|253|554
+Bhopal||IN|233|774
+Barranquilla||CO|110|-748
+Jiangmen||CN|226|1131
+Benin City||NG|63|56
+Jiangyin||CN|319|1203
+Valencia||VE|102|-680
+Fuyang||CN|329|1158
+Bayan Nur||CN|407|1074
+Chengtangcun||CN|351|1172
+Chaozhou||CN|237|1166
+San Bernardino||US|341|-1173
+Brussels|Bruxelles|BE|509|43
+Essen||DE|515|70
+Budapest||HU|475|190
+Qingyuan||CN|237|1130
+Tai'an||CN|362|1171
+Visakhapatnam||IN|177|833
+Pimpri-Chinchwad||IN|186|738
+Luoyang||CN|347|1124
+Santos||BR|-240|-463
+Warsaw|Varsovie|PL|522|210
+Rabat||MA|340|-68
+Vitoria|Vitória|BR|-203|-403
+Antananarivo||MG|-189|475
+Soweto||ZA|-263|279
+Semarang||ID|-70|1104
+Daqing||CN|466|1250
+Lu'an||CN|317|1165
+Mosul|Mossoul|IQ|363|431
+Kallakurichi||IN|117|790
+Kampala||UG|3|326
+Wanzhou||CN|308|1084
+Changshu||CN|316|1207
+San Jose|San José|US|373|-1219
+Turin||IT|451|77
+Ludhiana||IN|309|759
+Ecatepec de Morelos||MX|196|-990
+Qiqihar||CN|473|1240
+Cincinnati||US|391|-845
+Handan||CN|366|1145
+Isfahan|Ispahan|IR|327|517
+Yancheng||CN|334|1202
+Novosibirsk|Novossibirsk|RU|550|829
+Erbil||IQ|362|440
+Yaoundé||CM|39|115
+Taizhou||CN|325|1199
+Sacramento||US|386|-1215
+Kisangani||CD|5|252
+Wuhu||CN|314|1184
+Santiago de Querétaro||MX|206|-1004
+Agra|Āgrā|IN|272|780
+Zhanjiang||CN|212|1104
+Dazhou||CN|312|1075
+León de Los Aldama|León|MX|211|-1017
+Mecca|La Mecque|SA|214|398
+Kalyan||IN|192|731
+Phnom Penh||KH|116|1049
+Guilin||CN|253|1103
+Harare||ZW|-178|311
+Quetta||PK|302|670
+Xiantao||CN|304|1134
+Zhaoqing||CN|230|1125
+Onitsha||NG|61|68
+Khulna|Khulnâ|BD|228|896
+Santiago de los Caballeros||DO|195|-707
+Mianyang||CN|315|1047
+Auckland||NZ|-368|1748
+Nur-Sultan||KZ|512|714
+Monrovia||LR|63|-108
+Xinyang||CN|321|1141
+Putian||CN|254|1190
+Kawasaki||JP|355|1397
+Luzhou||CN|289|1054
+Toluca||MX|193|-997
+Leeds||GB|538|-15
+Kōbe||JP|347|1352
+San Antonio||US|294|-985
+Jinzhou||CN|411|1211
+Kochi||IN|99|763
+Stockholm||SE|593|181
+Montevideo||UY|-349|-562
+Ciudad Juárez||MX|317|-1065
+Oakland||US|378|-1223
+Cần Thơ||VN|100|1058
+Munich||DE|481|116
+Florence||IT|438|112
+Liuzhou||CN|243|1094
+Yekaterinburg||RU|569|606
+Virginia Beach||US|369|-760
+Nashik|Nasik|IN|200|738
+Yiwu||CN|293|1201
+Makassar||ID|-51|1194
+Fushun||CN|419|1239
+Adelaide|Adélaïde|AU|-349|1386
+Quanzhou||CN|249|1186
+Changde||CN|290|1117
+Kansas City||US|391|-946
+Daejeon||KR|364|1274
+Neijiang||CN|296|1051
+Madurai||IN|99|781
+Jinhua||CN|291|1196
+Kharkiv||UA|500|363
+Cixi||CN|302|1212
+Kuala Lumpur||MY|31|1017
+Kayseri||TR|387|355
+Kaifeng||CN|348|1143
+Doha||QA|253|515
+Karaj|Karadj|IR|358|510
+Maputo||MZ|-260|326
+Kathmandu|Katmandou|NP|277|853
+Fort Worth||US|327|-973
+Gwangju||KR|352|1269
+Baoji||CN|344|1072
+Suqian||CN|339|1183
+Indianapolis||US|398|-862
+Tirunelveli||IN|87|777
+Konya||TR|379|325
+San Salvador||SV|137|-892
+Zhangjiagang||CN|319|1205
+Hanjishart||IN|344|743
+South Tangerang||ID|-63|1067
+Suining||CN|305|1056
+Tabriz||IR|381|463
+Lyon||FR|457|48
+Jinjiang||CN|248|1186
+Faridabad||IN|284|773
+Bozhou||CN|339|1158
+Qujing||CN|255|1038
+The Hague|La Haye|NL|521|43
+Marseille||FR|433|54
+Meerut||IN|290|777
+Rajkot||IN|223|708
+Milwaukee||US|430|-879
+The Bronx||US|408|-739
+Guankou||CN|282|1136
+Huế|Hué|VN|165|1076
+Ma'anshan||CN|317|1185
+Najafgarh||IN|286|770
+Lianjiang||CN|216|1103
+N'Djamena|N'Djaména|TD|121|150
+Bannu||PK|330|706
+Yiyang||CN|286|1123
+Varanasi|Bénarès|IN|253|830
+Yichang||CN|307|1113
+Orlando||US|285|-814
+Heze||CN|352|1155
+Guarulhos||BR|-235|-465
+Ghaziabad||IN|287|774
+Jamshedpur||IN|228|862
+Porto||PT|411|-86
+Antalya||TR|369|307
+Tbilisi|Tbilissi|GE|417|448
+Asansol||IN|237|870
+Basra|Bassorah|IQ|305|478
+Saitama||JP|359|1397
+Niamey||NE|135|21
+Liupanshui||CN|266|1048
+Taguig||PH|145|1211
+Maoming||CN|217|1109
+Calgary||CA|511|-1141
+Medina|Médine|SA|245|396
+Mandalay||MM|220|961
+Batam||ID|11|1040
+Qinzhou||CN|220|1087
+Luohe||CN|336|1140
+Xiangyang|Xiangfan|CN|320|1121
+Yangjiang||CN|219|1120
+Sheffield||GB|534|-15
+Yixing||CN|314|1198
+Jabalpur||IN|232|800
+San José||CR|99|-841
+Panama City|Panama|PA|90|-795
+Nizhny Novgorod|Nijni Novgorod|RU|563|440
+Chifeng||CN|423|1190
+Providence||US|418|-714
+Duisburg|Duisbourg|DE|514|68
+Da Nang|Đà Nẵng|VN|161|1082
+Amman||JO|320|359
+Budta||PH|72|1244
+Belgrade||RS|448|205
+Biên Hòa||VN|109|1068
+Kananga||CD|-59|224
+Qingpu||CN|312|1211
+Columbus||US|400|-830
+Xuchang||CN|340|1139
+Zigong||CN|293|1048
+Jepara||ID|-66|1107
+West Palm Beach||US|267|-801
+Shiraz|Chiraz|IR|296|525
+Dhanbad||IN|238|864
+Mudanjiang||CN|445|1296
+Kazan||RU|558|491
+Jining||CN|354|1166
+Barquisimeto||VE|101|-694
+Geneva|Genève|CH|462|61
+Suwon||KR|373|1270
+Huzhou||CN|309|1201
+Liaocheng||CN|365|1160
+Jinzhong||CN|377|1128
+Callao||PE|-121|-771
+Tianshui||CN|346|1057
+Virār||IN|195|728
+Nowrangapur||IN|192|825
+Düsseldorf||DE|512|68
+Karbala|Kerbala|IQ|326|440
+Changzhi||CN|362|1131
+Seville|Séville|ES|374|-60
+Amritsar||IN|316|749
+Mombasa||KE|-41|397
+Srinagar||IN|341|748
+Warangal|Varangal|IN|180|796
+Rosario||AR|-329|-606
+Chelyabinsk|Tcheliabinsk|RU|552|614
+Mérida||MX|210|-896
+Allahabad|Prayagraj|IN|254|818
+Shymkent|Chimkent|KZ|423|696
+Weinan||CN|345|1095
+Matola||MZ|-260|325
+Arequipa||PE|-164|-715
+Fez|Fès|MA|340|-50
+Maceió||BR|-97|-357
+Sofia||BG|427|233
+Nouakchott||MR|181|-160
+Abbottabad||PK|341|732
+Jiaxing||CN|308|1208
+Benghazi||LY|321|201
+Aurangabad|Aurangābād|IN|199|753
+Cilacap||ID|-77|1090
+Zhongwei||CN|375|1052
+Omsk||RU|550|734
+Pekanbaru||ID|5|1014
+Panjin||CN|411|1221
+Prague||CZ|501|144
+Jiujiang||CN|297|1160
+Raleigh||US|358|-786
+Samara||RU|532|501
+Austin||US|303|-977
+Aba||NG|51|74
+Glasgow||GB|559|-43
+Leshan||CN|296|1038
+Copenhagen|Copenhague|DK|557|126
+Anyang||CN|361|1144
+Ottawa||CA|454|-757
+Yerevan|Erevan|AM|402|445
+Shangrao||CN|285|1179
+Torreón||MX|255|-1034
+Vijayawada||IN|165|806
+Fengxiang||CN|309|1215
+Bijie||CN|273|1053
+Kigali||RW|-19|301
+Rostov-on-Don|Rostov-sur-le-Don|RU|472|397
+Zhuzhou||CN|278|1132
+Birmingham||US|335|-868
+Yulin||CN|226|1101
+Namp'o|Nampo|KP|387|1254
+Xianyang||CN|343|1087
+Rui'an||CN|278|1207
+Cagayan de Oro|Cagayán de Oro|PH|85|1246
+Touba||SN|149|-159
+Ufa|Oufa|RU|547|560
+Ranchi||IN|233|853
+Zoucheng||CN|354|1170
+Lilongwe||MW|-140|338
+Helsinki||FI|602|249
+Huaibei||CN|340|1168
+Maiduguri||NG|118|132
+Zürich|Zurich|CH|474|86
+Meishan||CN|300|1038
+Mwanza||TZ|-25|329
+Ankang||CN|327|1090
+Huambo||AO|-128|157
+Ikare|Ikare-Akoko|NG|75|58
+Ulsan||KR|355|1293
+Bhilai||IN|212|814
+Krasnoyarsk|Krasnoïarsk|RU|560|929
+Bandar Lampung||ID|-54|1053
+Natal||BR|-58|-352
+Guigang||CN|231|1096
+Dushanbe|Douchanbé|TJ|385|688
+Mesa||US|334|-1118
+Oslo||NO|599|107
+Changwon||KR|352|1287
+Memphis||US|351|-900
+Ilorin||NG|85|45
+Aden||YE|128|450
+Bogor||ID|-66|1068
+Hengyang||CN|269|1126
+Vereeniging||ZA|-267|279
+Trujillo||PE|-81|-790
+Goyang||KR|377|1268
+Zhucheng||CN|360|1194
+Dublin||IE|533|-62
+Edmonton||CA|536|-1135
+Solapur||IN|177|759
+Jodhpur||IN|263|730
+Gwalior|Gwâlior|IN|262|782
+Jingzhou||CN|304|1122
+Port Elizabeth||ZA|-340|256
+Dnipro||UA|485|350
+Norfolk||US|368|-763
+Voronezh|Voronej|RU|517|392
+Xinxiang||CN|352|1138
+Zhangjiakou||CN|408|1149
+Yichun||CN|278|1144
+Lille||FR|506|31
+Jos||NG|99|89
+Sokoto||NG|131|52
+São Luís||BR|-25|-443
+Tangier|Tanger|MA|358|-58
+Mexicali||MX|326|-1155
+Pointe-Noire||CG|-48|119
+Sanya||CN|183|1095
+Rangpur||BD|257|893
+Kirkuk|Kirkouk|IQ|355|444
+Amsterdam||NL|524|49
+Ashgabat|Achgabat|TM|380|584
+Jerusalem|Jérusalem|IL|318|352
+Shaoguan||CN|248|1136
+Raipur||IN|212|816
+Longyan||CN|251|1170
+Cologne||DE|509|70
+Guatemala City||GT|146|-905
+Florianópolis||BR|-276|-485
+Trichy|Tiruchirappalli|IN|108|787
+Yongzhou||CN|264|1116
+Jiamusi||CN|468|1303
+Zamboanga City|Zamboanga|PH|69|1221
+Bridgeport||US|412|-732
+Buffalo||US|429|-789
+Xinyi||CN|224|1109
+Volgograd||RU|487|445
+Benxi||CN|413|1238
+Haifa|Haïfa|IL|328|350
+Wuwei||CN|379|1026
+Jacksonville||US|303|-817
+Bucaramanga||CO|71|-731
+Yishui||CN|358|1186
+Maracay||VE|102|-676
+Hanzhong||CN|331|1070
+Hezhou||CN|244|1116
+Rotterdam||NL|519|45
+Homs||SY|347|367
+Qinhuangdao||CN|399|1196
+Kota||IN|252|758
+Cochabamba||BO|-174|-662
+Dongying||CN|375|1185
+Kitakyūshū||JP|339|1309
+Perm||RU|580|563
+Ahwaz|Ahvaz|IR|313|487
+Marrakesh|Marrakech|MA|316|-80
+Charlotte||US|352|-808
+Meizhou||CN|243|1161
+San Luis Potosí||MX|222|-1010
+Yueyang||CN|294|1131
+Odessa||UA|465|307
+Laiwu||CN|362|1177
+Donetsk||UA|480|378
+Joinville||BR|-263|-488
+Lviv||UA|498|240
+Duhok|Dahuk|IQ|369|430
+Esenyurt||TR|410|287
+Guwahati||IN|262|917
+Yangquan||CN|379|1136
+Zaria||NG|111|77
+Chiba||JP|356|1401
+Pingdingshan||CN|337|1133
+Chandigarh||IN|307|768
+Ciudad Guayana||VE|84|-626
+Hamamatsu||JP|347|1377
+Sargodha||PK|321|727
+Managua||NI|121|-863
+Qom||IR|346|509
+Bengbu||CN|329|1174
+Feicheng||CN|362|1168
+Salt Lake City||US|408|-1119
+Cebu City|Cebu|PH|103|1239
+Sanhe||CN|400|1171
+Jixi||CN|453|1310
+Guli||CN|289|1200
+Tirupur|Tiruppur|IN|111|774
+Pingxiang||CN|276|1139
+Linfen||CN|361|1115
+João Pessoa||BR|-71|-349
+Klang|Kelang|MY|30|1014
+Salerno|Salerne|IT|407|148
+Thiruvananthapuram||IN|85|769
+Kozhikode||IN|112|758
+Ogbomosho|Ogbomoso|NG|81|42
+General Santos||PH|61|1252
+Zhenjiang||CN|322|1195
+Enugu||NG|64|75
+Bacolod||PH|107|1230
+Louisville||US|383|-858
+Tulsa||US|362|-960
+Tegucigalpa||HN|141|-872
+Hubli||IN|153|751
+Padang||ID|-9|1004
+Seongnam||KR|374|1271
+Ta'izz||YE|136|440
+Kingston||JM|180|-768
+Naypyidaw||MM|197|961
+Nice||FR|437|73
+Chihuahua City|Chihuahua|MX|286|-1061
+Djibouti||DJ|116|431
+Eskişehir||TR|398|305
+Mysore||IN|123|766
+Chengde||CN|410|1180
+Antwerp|Anvers|BE|512|44
+Salem||IN|117|782
+Cartagena|Carthagène des Indes|CO|104|-755
+Antipolo||PH|146|1211
+Xinyu||CN|278|1149
+Hartford||US|418|-727
+Richmond||US|376|-775
+Sialkot||PK|325|745
+Laibin||CN|237|1092
+Warri||NG|55|58
+Xiaogan||CN|309|1139
+Wuchuan||CN|215|1108
+Teresina||BR|-51|-428
+Campo Grande||BR|-204|-546
+Ziyang||CN|301|1046
+Naha||JP|262|1277
+Bobo Dioulasso|Bobo-Dioulasso|BF|112|-43
+Bahawalpur|Bahawâlpur|PK|294|717
+Quzhou||CN|290|1189
+Blantyre||MW|-158|350
+Yibin||CN|288|1046
+Abū Ghurayb||IQ|333|442
+Bishkek|Bichkek|KG|429|746
+Krasnodar||RU|450|390
+Albuquerque||US|351|-1067
+Tirana||AL|413|198
+Zarqa|Zarka|JO|321|361
+Tarsus|Tarse|TR|369|349
+Mendoza||AR|-329|-688
+Concepción||CL|-368|-730
+Malang||ID|-80|1126
+Cancun|Cancún|MX|212|-868
+Gurugram|Gurgaon|IN|285|770
+Bhubaneswar||IN|203|858
+Ulaanbaatar|Oulan-Bator|MN|479|1069
+Tongliao||CN|436|1223
+Zhoushan||CN|300|1222
+Mulenvos||AO|-89|133
+Newcastle upon Tyne||GB|550|-16
+Sulaymaniyah|Souleimaniye|IQ|356|454
+Omaha||US|413|-959
+Nashville||US|362|-868
+Novo Hamburgo||BR|-297|-511
+Bilbao||ES|433|-29
+Johor Bahru||MY|15|1038
+Bhiwandi||IN|193|731
+Soshanguve||ZA|-255|281
+Laiyang||CN|370|1207
+Daye||CN|301|1150
+Albany||US|427|-738
+Dandong||CN|401|1244
+Aguascalientes City|Aguascalientes|MX|219|-1023
+Jalandhar||IN|313|756
+Langfang||CN|395|1167
+Lhasa|Lhassa|CN|296|911
+Duque de Caxias||BR|-228|-433
+Okayama||JP|346|1339
+Xuancheng||CN|310|1188
+Jiaozuo||CN|352|1132
+Samarinda||ID|-5|1171
+Rizhao||CN|354|1195
+Palermo|Palerme|IT|381|134
+Cardiff||GB|515|-32
+Tampico||MX|223|-979
+Guang'an||CN|305|1066
+Arifwala||PK|303|731
+Valparaíso||CL|-330|-716
+Cheongju||KR|366|1275
+Shache||CN|384|772
+Thanh Hóa||VN|198|1058
+Anshun||CN|262|1059
+Toulouse||FR|436|14
+New Haven||US|413|-729
+Al Ain|Al-Aïn|AE|242|558
+Libreville||GA|4|95
+Saratov||RU|515|460
+Nova Iguaçu||BR|-228|-435
+Weihai||CN|375|1221
+Takéo|Takeo|KH|110|1048
+Vientiane||LA|180|1026
+São Bernardo do Campo||BR|-237|-466
+Shangyu||CN|300|1209
+Pietermaritzburg||ZA|-296|304
+Naucalpan de Juárez||MX|195|-992
+Cuernavaca||MX|189|-992
+Kampung Baru Subang||MY|32|1015
+Bouaké||CI|77|-50
+Bangui||CF|44|186
+Taicang||CN|314|1211
+San Miguel de Tucumán||AR|-268|-652
+Basel|Bâle|CH|476|76
+Kermanshah||IR|343|471
+Thessaloniki|Thessalonique|GR|406|229
+Freetown||SL|85|-132
+Braga||PT|416|-84
+Jhansi||IN|255|786
+Sakai||JP|346|1355
+Nottingham||GB|530|-12
+Agadir||MA|304|-96
+Valencia|Valence|ES|395|-4
+Tucson||US|322|-1109
+Jinshan||CN|308|1213
+Chenzhou||CN|258|1130
+Bareilly|Bareli|IN|284|794
+Bukavu||CD|-25|288
+Kraków|Cracovie|PL|501|199
+Xingyi||CN|251|1049
+Barcelona||VE|101|-647
+Hermosillo||MX|291|-1110
+Liverpool||GB|534|-30
+Rajshahi|Râjshâhî|BD|244|886
+Bhayandar||IN|193|729
+Culiacán||MX|248|-1074
+Zhaotong||CN|273|1037
+Lingyuan||CN|412|1194
+Cuiabá||BR|-156|-561
+Qui Nhơn|Quy Nhơn|VN|138|1092
+Aligarh||IN|279|781
+Anqing||CN|305|1170
+Oran||DZ|357|-6
+Bordeaux||FR|448|-6
+San Pedro Sula||HN|155|-880
+St. Petersburg||US|278|-827
+Narela||IN|289|771
+Xingtai||CN|371|1145
+Niigata||JP|379|1390
+Muscat|Mascate|OM|236|584
+Yingkou||CN|407|1222
+Liaoyang||CN|413|1232
+Jammu||IN|327|749
+Kolwezi||CD|-107|255
+Vinh||VN|187|1057
+Malacca||MY|22|1022
+Zaporizhzhia|Zaporijjia|UA|479|351
+Oklahoma City||US|355|-975
+Panzhihua||CN|266|1017
+Muradabad|Moradabad|IN|288|788
+Honolulu||US|213|-1579
+New Orleans|La Nouvelle-Orléans|US|300|-901
+Chuzhou||CN|323|1183
+Port Said|Port-Saïd|EG|313|323
+Al Hudaydah||YE|148|430
+Islamabad||PK|337|730
+Cúcuta||CO|79|-725
+Mangalore||IN|129|749
+Wuppertal||DE|513|71
+Hamhung|Hamhŭng|KP|399|1275
+Dayton||US|398|-842
+Ibb||YE|140|442
+Tasikmalaya||ID|-73|1082
+Nampula||MZ|-151|393
+Saarbrücken|Sarrebruck|DE|492|70
+Fuxin||CN|420|1217
+Bujumbura||BI|-34|294
+Tyumen|Tioumen|RU|572|655
+Erzurum||TR|399|413
+Dodoma||TZ|-62|357
+Trabzon|Trébizonde|TR|410|397
+Dera Ismail Khan||PK|318|709
+Sorocaba||BR|-235|-475
+Cotonou||BJ|64|24
+Wuzhou||CN|235|1113
+Jincheng||CN|355|1128
+Ipoh||MY|46|1011
+Łódź||PL|518|195
+Rochester||US|432|-776
+Uberlândia||BR|-189|-483
+Saltillo||MX|254|-1010
+São José dos Campos||BR|-232|-459
+Shaoyang||CN|272|1115
+Malatya||TR|384|383
+Namangan||UZ|410|717
+Kolhapur||IN|167|742
+Hsinchu||TW|248|1210
+Fergana|Ferghana|UZ|404|718
+Changhua||TW|241|1206
+Winnipeg||CA|499|-971
+Liège||BE|506|56
+Andijan||UZ|408|724
+Stamford||US|411|-735
+Buraidah|Buraydah|SA|263|440
+Hegang||CN|473|1303
+Morelia||MX|197|-1012
+Riga||LV|569|241
+Zhuanghe||CN|397|1230
+Naga||PH|136|1232
+Gdańsk||PL|544|186
+Ansan||KR|373|1268
+Shizuishan||CN|390|1064
+Kumamoto||JP|328|1307
+Nuremberg||DE|495|111
+Oyo||NG|79|39
+Serang||ID|-61|1062
+Deyang||CN|311|1044
+Abeokuta||NG|72|33
+Saint Paul||US|449|-931
+Amravati||IN|209|778
+Denpasar||ID|-86|1152
+Akure||NG|73|52
+Beihai||CN|215|1091
+Osasco||BR|-235|-468
+Aihara||JP|356|1393
+Evaton||ZA|-265|278
+Valenzuela||PH|147|1210
+Muzaffarābād||PK|344|735
+Bremen|Brême|DE|531|88
+Arlington||US|327|-971
+Lowell||US|426|-713
+Zagreb||HR|458|160
+Hanover|Hanovre|DE|524|97
+Zhumadian||CN|330|1140
+Hamilton||CA|433|-798
+Moshi||TZ|-34|373
+Tacoma||US|473|-1224
+Mississauga||CA|436|-797
+Acapulco de Juárez|Acapulco|MX|168|-999
+Kandahar|Kandahâr|AF|316|657
+Dehradun||IN|303|780
+Jeonju||KR|358|1271
+Zanzibar City|Zanzibar|TZ|-62|392
+Latakia|Lattaquié|SY|355|358
+Samarkand|Samarcande|UZ|397|670
+Akron||US|411|-815
+Tolyatti|Togliatti|RU|535|493
+Jaboatão dos Guararapes||BR|-81|-350
+Shizuoka||JP|350|1384
+Santo Domingo Oeste||DO|185|-700
+Battagram||PK|347|730
+Suez||EG|300|325
+Bulawayo||ZW|-202|286
+Ribeirão Preto||BR|-212|-478
+Meknes|Meknès|MA|339|-55
+Sarajevo||BA|438|184
+Balikpapan||ID|-13|1168
+Aksu|Aksou|CN|412|803
+La Plata||AR|-349|-580
+Bauchi||NG|103|98
+Malegaon||IN|205|745
+Ta'if|Taëf|SA|213|404
+Chișinău||MD|470|289
+Huangshi||CN|302|1150
+Hlaingthaya||MM|168|961
+Beira||MZ|-198|348
+Zaragoza|Saragosse|ES|417|-9
+Baicheng||CN|239|1066
+Pontianak||ID|0|1093
+Situbondo||ID|-77|1140
+Aracaju||BR|-109|-371
+Stockton||US|380|-1213
+Agege||NG|66|33
+Binzhou||CN|374|1180
+Bonn||DE|507|71
+Yuncheng||CN|350|1110
+Dezhou||CN|374|1164
+Nellore||IN|144|800
+Catania|Catane|IT|375|151
+Gorakhpur||IN|268|834
+Chongjin|Ch'ŏngjin|KP|418|1298
+Wrocław||PL|511|170
+Guntur||IN|163|805
+Katsina||NG|130|76
+Sanmenxia||CN|348|1112
+E'zhou||CN|304|1149
+Utsunomiya||JP|366|1399
+Camama||AO|-89|133
+Tabuk||SA|284|366
+Kitwe||ZM|-128|282
+Najaf|Nadjaf|IQ|320|443
+São José dos Pinhais||BR|-255|-492
+Syracuse||US|430|-761
+Bytom||PL|503|189
+Cheonan||KR|368|1272
+Dongcun||CN|368|1212
+Banjarmasin||ID|-33|1146
+Pondicherry|Pondichéry|IN|119|798
+Brampton||CA|437|-798
+Ismailia|Ismaïlia|EG|306|323
+Knoxville||US|360|-839
+Soacha||CO|46|-742
+Shivamogga|Shimoga|IN|139|756
+Kryvyi Rih|Kryvyï Rih|UA|479|334
+Calumbo||AO|-91|134
+Turpan|Tourfan|CN|429|892
+Irbid||JO|326|358
+Macau|Macao|MO|222|1135
+Izhevsk|Ijevsk|RU|569|532
+Colombo||LK|69|798
+Genoa|Gênes|IT|444|89
+Maturín||VE|97|-632
+Mingguang||CN|328|1180
+Osogbo||NG|78|46
+Bikaner|Bîkâner|IN|280|733
+Hwaseong-si||KR|372|1268
+Gold Coast||AU|-280|1534
+Ulyanovsk|Oulianovsk|RU|543|484
+Shihezi||CN|443|860
+Utrecht||NL|521|51
+Chongming||CN|316|1217
+Kikwit||CD|-50|188
+Al Ahmadi||KW|291|481
+Hofuf||SA|254|496
+Cuenca||EC|-29|-790
+Yogyakarta||ID|-78|1104
+Likasi||CD|-110|267
+Jambi||ID|-16|1036
+Hebi||CN|357|1143
+Comilla||BD|235|912
+Tshikapa||CD|-64|208
+Chunian||PK|310|740
+Jingmen||CN|310|1122
+Barnaul|Barnaoul|RU|534|837
+Piura||PE|-52|-807
+Pasadena||US|297|-952
+Siping||CN|432|1244
+Ndola||ZM|-130|286
+Contagem||BR|-199|-441
+San Mateo||US|376|-1223
+Rourkela||IN|222|849
+Quebec City|Québec|CA|468|-712
+Poznań||PL|524|169
+Irkutsk|Irkoutsk|RU|523|1043
+Nanded||IN|192|773
+Al Mansurah|Mansourah|EG|310|314
+Asmara||ER|153|389
+Jiaozhou||CN|363|1200
+Suizhou||CN|317|1134
+Villa Nueva||GT|145|-906
+Southend-on-Sea||GB|515|7
+Khabarovsk||RU|485|1351
+Arusha||TZ|-34|367
+Dresden|Dresde|DE|511|137
+Wiesbaden||DE|501|82
+Mersin||TR|368|346
+Fresno||US|367|-1198
+Feira de Santana||BR|-123|-390
+Las Piñas||PH|145|1210
+Chizhou||CN|307|1175
+Changping||CN|402|1162
+Korla||CN|418|862
+Palu||ID|-9|1199
+Ya'an||CN|300|1030
+Cuttack||IN|205|859
+Oceanside||US|332|-1174
+Chiclayo||PE|-68|-799
+Samsun||TR|413|363
+Luxor|Louxor|EG|257|326
+Belgaum||IN|159|745
+Yaroslavl|Iaroslavl|RU|576|399
+Gothenburg|Göteborg|SE|577|120
+Kawaguchi||JP|358|1397
+Jhang||PK|313|723
+Ha'il|Haïl|SA|275|417
+Bhavnagar||IN|218|722
+Constantine||DZ|364|66
+Vladivostok||RU|431|1319
+Tuxtla Gutiérrez||MX|168|-931
+Sanming||CN|262|1176
+Sangli||IN|169|746
+Jamnagar||IN|225|701
+Lubango||AO|-149|135
+Pokhara||NP|283|840
+Shuangyashan||CN|467|1311
+Canoas||BR|-299|-512
+Sohag||EG|266|317
+Zahedan||IR|295|609
+Jalalabad||AF|344|705
+Borama||SO|99|432
+Luancheng||CN|379|1146
+Makhachkala|Makhatchkala|RU|430|475
+Anyang-si||KR|374|1269
+Port Louis|Port-Louis|MU|-202|575
+Chandrapur||IN|200|793
+Mengzi||CN|234|1034
+Kagoshima||JP|316|1306
+Mukalla|Al Mukalla|YE|145|491
+Hillah|Hilla|IQ|325|444
+Rasht||IR|373|496
+Nagano||JP|366|1382
+Mar del Plata||AR|-380|-576
+Al Maḩallah al Kubrá||EG|310|312
+Málaga|Malaga|ES|367|-44
+Sheikhupura|Shekhupura|PK|317|740
+Gary||US|416|-873
+Ajmer||IN|265|746
+Sarasota||US|273|-825
+Reynosa||MX|261|-983
+Thuận An||VN|109|1067
+Dortmund||DE|515|75
+Aurora||US|397|-1048
+Londrina||BR|-233|-512
+Hami||CN|428|935
+Nha Trang||VN|122|1092
+Veracruz||MX|192|-961
+Joliet||US|415|-881
+Kerman||IR|303|571
+Urmia|Ourmia|IR|376|451
+Tanta||EG|308|310
+Iskandar Puteri||MY|14|1036
+Quetzaltenango||GT|148|-915
+Calamba||PH|142|1212
+Tlalpan||MX|193|-992
+Herat|Hérat|AF|343|622
+Dongsheng||CN|398|1100
+Gujrat||PK|326|741
+Tomsk||RU|565|850
+Ümraniye||TR|410|291
+Nakuru||KE|-3|361
+Kuching||MY|16|1103
+Shuozhou||CN|393|1124
+Kota Bharu||MY|61|1022
+Pereira||CO|48|-757
+Surrey||CA|491|-1228
+Puente Alto||CL|-336|-706
+Nyala||SD|120|249
+Xinmin||CN|420|1228
+Binjai||ID|36|985
+Orenburg|Orenbourg|RU|518|551
+Bokāro||IN|237|862
+Manama||BH|262|506
+Sukkur||PK|277|689
+Tongling||CN|310|1178
+Wenchang||CN|196|1108
+Gombe||NG|103|112
+Ife||NG|75|46
+Kemerovo||RU|554|861
+Nasiriya||IQ|311|463
+Bloemfontein||ZA|-291|262
+Santiago de Cuba||CU|200|-758
+Surakarta||ID|-76|1108
+Cuautitlán Izcalli||MX|196|-992
+Benguela||AO|-126|134
+Chuxiong||CN|250|1015
+Uyo||NG|51|79
+Bristol||GB|515|-26
+Huaihua||CN|276|1100
+Sishui||CN|356|1173
+Kenitra|Kénitra|MA|343|-66
+Kanazawa||JP|366|1366
+Ulanqab||CN|410|1131
+Cabinda||AO|-56|122
+Pristina||XK|427|212
+Ogbia||NG|47|63
+Porto Velho||BR|-88|-639
+Kuantan||MY|38|1033
+Sevastopol|Sébastopol|UA|446|335
+Puerto la Cruz||VE|102|-646
+Wanning||CN|188|1104
+Owerri||NG|55|70
+Kota Kuala Muda||MY|56|1004
+Sungai Petani||MY|56|1005
+Hisar||IN|292|757
+Xinzhou||CN|384|1127
+Bilaspur||IN|221|822
+Gulbarga||IN|173|768
+Leipzig||DE|513|124
+Ghulja|Yining|CN|439|813
+Selayang Baru Utara||MY|33|1017
+Vilnius||LT|547|253
+Pingdu||CN|368|1199
+Mbeya||TZ|-89|334
+Newcastle||AU|-329|1518
+Juiz de Fora||BR|-218|-434
+Jebel Ali||AE|250|551
+Calabar||NG|50|83
+Oujda||MA|347|-19
+Novokuznetsk|Novokouznetsk|RU|538|871
+Ryazan|Riazan|RU|546|397
+Matamoros||MX|259|-975
+Ji'an||CN|271|1150
+Sahiwal||PK|307|731
+Ōtsu||JP|350|1359
+Nilüfer||TR|402|289
+Grand Rapids||US|430|-857
+Ebute Ikorodu||NG|66|35
+Ananindeua||BR|-14|-484
+Tanggu||CN|390|1176
+Pasir Gudang||MY|15|1039
+Linxia Chengguanzhen|Linxia|CN|356|1032
+Astrakhan||RU|463|480
+Okara||PK|308|735
+Matsuyama||JP|338|1328
+Rouen||FR|494|11
+Kimhae||KR|352|1289
+Raqqa||SY|360|390
+Shangluo||CN|339|1099
+Oaxaca de Juárez||MX|171|-967
+Himeji||JP|348|1347
+Tripoli||LB|344|358
+Ibagué||CO|44|-752
+Harrisburg||US|403|-769
+Asyut|Assiout|EG|272|312
+Hamadan||IR|348|485
+Qionghai||CN|192|1105
+Aparecida de Goiânia||BR|-168|-492
+Cangzhou||CN|383|1169
+Kota Kinabalu||MY|60|1161
+Mohammadpur||BD|249|885
+Yuanping||CN|387|1128
+Vancouver||US|456|-1227
+Van||TR|385|434
+Thủ Đức||VN|108|1068
+Penza||RU|532|450
+Mazar-i-Sharif|Mazâr-e Charîf|AF|367|671
+Hengshui||CN|377|1157
+Erode||IN|113|777
+Salta||AR|-248|-654
+Serra||BR|-201|-403
+Daxing'anling||CN|523|1247
+Bello||CO|63|-756
+Al Fayyum||EG|293|308
+Durgapur||IN|235|873
+Durango||MX|240|-1047
+Rahim Yar Khan||PK|284|703
+Guangyuan||CN|324|1058
+Loni||IN|288|773
+Lipetsk||RU|526|396
+Siliguri||IN|267|884
+Ujjain||IN|232|758
+Edinburgh|Édimbourg|GB|560|-32
+Banda Aceh||ID|55|953
+Macapá||BR|0|-511
+Xianning||CN|298|1143
+Thembisa||ZA|-260|282
+Blida||DZ|365|28
+Bilimora||IN|208|730
+Kasur||PK|311|745
+Mykolaiv|Mykolaïv|UA|470|320
+Mianzhu, Deyang, Sichuan||CN|313|1042
+Tonghua||CN|417|1259
+Naberezhnye Chelny||RU|557|524
+Banan||CN|294|1065
+Tuen Mun||HK|224|1140
+Gliwice||PL|503|187
+Zhangye||CN|389|1005
+Kirov||RU|586|497
+Bukittinggi||ID|-3|1004
+Kashgar|Kachgar|CN|395|760
+Liaoyuan||CN|429|1251
+Gaza City|Gaza|PS|315|345
+Mukim Pulai||MY|15|1037
+Najran||SA|175|441
+Jundiaí||BR|-232|-469
+Zhoukou||CN|336|1146
+Pingliang||CN|355|1067
+Tlaxcala||MX|193|-982
+Arak||IR|341|497
+Maipú||CL|-335|-708
+Davangere|Davanagere|IN|145|759
+Annaba||DZ|369|78
+Akola||IN|207|770
+Brighton||GB|508|-1
+Bradford||GB|538|-18
+Gomel|Homiel|BY|524|310
+Aktobe|Aktioubé|KZ|503|572
+Bari||IT|411|169
+Jalalpur Pirwala||PK|295|712
+Taoyuan||TW|250|1213
+Thái Nguyên||VN|216|1058
+Keelung|Chilung|TW|251|1217
+Damanhur||EG|310|305
+Minya||EG|281|308
+Tsu||JP|347|1365
+Chiayi City|Chiayi|TW|235|1204
+Glendale||US|335|-1122
+San Lorenzo||PY|-253|-575
+Pasuruan||ID|-76|1129
+Awka||NG|62|71
+Skopje||MK|420|214
+Kaliningrad||RU|547|205
+Halifax||CA|446|-636
+Juba|Djouba|SS|49|316
+San Juan||AR|-315|-685
+Ghent|Gand|BE|510|37
+Strasbourg||FR|486|77
+Bissau||GW|119|-156
+Nantes||FR|472|-16
+San Luis||AR|-333|-663
+Bratislava||SK|481|171
+Boa Vista||BR|28|-607
+Rio Branco||BR|-100|-678
+Jayapura||ID|-25|1407
+Metz||FR|491|62
+Tallinn||EE|594|248
+Wellington||NZ|-413|1748
+Grenoble||FR|452|57
+Windhoek||NA|-226|171
+Mazatlán||MX|232|-1064
+Valletta|La Valette|MT|359|145
+Canberra||AU|-353|1491
+Maseru||LS|-293|275
+Santarém||BR|-24|-547
+Simferopol||UA|450|341
+Toulon||FR|431|59
+Kyzylorda||KZ|449|655
+Chita|Tchita|RU|520|1135
+Charleroi||BE|504|44
+Boise||US|436|-1162
+Oral|Oural|KZ|512|514
+Montpellier||FR|436|39
+Marne La Vallée||FR|488|26
+New Delhi||IN|286|772
+Ljubljana||SI|461|145
+Porto-Novo||BJ|65|26
+Bandar Seri Begawan||BN|49|1149
+Port of Spain|Port-d'Espagne|TT|107|-615
+Atyrau|Atyraou|KZ|471|519
+Anchorage||US|612|-1499
+Port Moresby||PG|-95|1472
+Hebron|Hébron|PS|315|351
+Yamoussoukro||CI|68|-53
+Bern|Berne|CH|469|74
+Nancy||FR|487|62
+Lausanne||CH|465|66
+Saint-Étienne||FR|454|44
+Georgetown||GY|68|-582
+Hobart||AU|-429|1473
+Paramaribo||SR|59|-552
+Fort-de-France||MQ|146|-611
+Lucerne||CH|471|83
+Gaborone||BW|-247|259
+Le Havre||FR|495|1
+Podgorica||ME|424|193
+Tours||FR|474|7
+Yakutsk|Iakoutsk|RU|620|1297
+Dili||TL|-86|1256
+Clermont-Ferrand||FR|458|31
+Nassau||BS|251|-773
+Rennes||FR|481|-17
+Regina||CA|505|-1046
+Sucre||BO|-190|-653
+Nicosia|Nicosie|CY|352|334
+Orléans||FR|479|19
+Mulhouse||FR|478|73
+Reims||FR|493|40
+Bridgetown||BB|131|-596
+Caen||FR|492|-4
+Saint-Denis||RE|-209|555
+San Fernando del Valle de Catamarca||AR|-285|-658
+Angers||FR|475|-6
+Gibraltar||GI|361|-54
+Cergy-Pontoise||FR|490|21
+Araguaína||BR|-72|-482
+La Rioja||AR|-294|-669
+Suva||FJ|-181|1784
+Dijon||FR|473|50
+Nîmes||FR|438|44
+Reykjavík|Reykjavik|IS|641|-219
+Malabo||GQ|38|88
+Limoges||FR|458|12
+Aix-en-Provence||FR|435|54
+Willemstad||CW|121|-689
+Perpignan||FR|427|29
+Saint-Quentin-en-Yvelines||FR|488|20
+Bruges||BE|512|32
+Brest||FR|484|-45
+Le Mans||FR|480|2
+Amiens||FR|499|23
+Darwin||AU|-125|1308
+Praia||CV|149|-235
+Papeete||PF|-175|-1496
+Moroni||KM|-117|433
+Besançon||FR|472|60
+Hagåtña||GU|135|1447
+Punta Arenas||CL|-532|-709
+Malé||MV|42|735
+Winterthur||CH|475|87
+Namur||BE|505|49
+Luxembourg||LU|496|61
+Lugano||CH|460|90
+Argenteuil||FR|489|22
+Leuven||BE|509|47
+Thimphu|Thimphou|BT|275|896
+Río Gallegos||AR|-516|-693
+Magadan||RU|596|1508
+Noumea|Nouméa|NC|-223|1664
+Moncton||CA|461|-648
+Mbabane||SZ|-263|311
+São Tomé||ST|3|67
+Biel/Bienne|Bienne|CH|471|72
+Honiara||SB|-94|1600
+St. Gallen|Saint-Gall|CH|474|94
+Oranjestad||AW|125|-700
+Gitega||BI|-34|299
+Apia||WS|-138|-1718
+Cayenne||GF|49|-523
+Ushuaia|Ushuaïa|AR|-548|-683
+Mamoudzou||YT|-128|452
+Andorra la Vella|Andorre-la-Vieille|AD|425|15
+Hamilton||BM|323|-648
+Saint John's||AG|171|-618
+Kingstown||VC|132|-612
+Saipan||MP|152|1458
+Coyhaique||CL|-456|-721
+Port Vila|Port-Vila|VU|-177|1683
+Thun||CH|468|76
+Bellinzona|Bellinzone|CH|462|90
+Banjul||GM|135|-166
+Nuku'alofa|Nukuʻalofa|TO|-211|-1752
+Famagusta|Famagouste|CY|351|339
+South Tarawa|Tarawa-Sud|KI|13|1730
+Fribourg||CH|468|72
+Chur|Coire|CH|468|95
+Castries||LC|140|-610
+La Chaux-de-Fonds||CH|471|68
+Esch-sur-Alzette||LU|495|60
+Schaffhausen|Schaffhouse|CH|477|86
+Monaco||MC|437|74
+Vaduz||LI|471|95
+Douglas||IM|542|-45
+Eirunepé||BR|-67|-699
+Rapperswil||CH|472|88
+Uster||CH|473|87
+Sion||CH|462|74
+St. George's|Saint-Georges|GD|121|-618
+Victoria||SC|-46|555
+Neuchâtel||CH|470|69
+Juneau||US|583|-1344
+Zug|Zoug|CH|472|85
+Yverdon-les-Bains||CH|468|66
+San Marino|Saint-Marin|SM|439|124
+George Town||KY|193|-814
+Whitehorse||CA|607|-1351
+Ojinaga||MX|296|-1045
+Saint Helier||JE|492|-21
+Montreux||CH|464|69
+Frauenfeld||CH|476|89
+Majuro||MH|71|1714
+Roseau||DM|153|-614
+Basseterre||KN|173|-627
+Charlotte Amalie||VI|183|-649
+Broken Hill||AU|-320|1415
+Glace Bay||CA|462|-600
+Swift Current||CA|503|-1078
+Saint Peter Port||GG|495|-25
+Anadyr||RU|647|1775
+Belmopan||BZ|173|-888
+Nuuk||GL|642|-517
+Tórshavn||FO|620|-68
+Avarua||CK|-212|-1598
+Pago Pago||AS|-143|-1707
+Basse-Terre||GP|160|-617
+Mariehamn||AX|601|199
+Kralendijk||BQ|122|-683
+Road Town||VG|184|-646
+Palikir||FM|69|1582
+Funafuti||TV|-85|1792
+Saint-Pierre||PM|468|-562
+Gustavia||BL|179|-629
+Cockburn Town||TC|215|-711
+Marigot||MF|181|-631
+Longyearbyen||SJ|782|156
+Stanley|Port Stanley|FK|-517|-579
+The Valley||AI|182|-631
+Ciudad de la Paz||GQ|16|108
+Philipsburg||SX|180|-630
+Flying Fish Cove||CX|-104|1057
+Mata-Utu||WF|-133|-1762
+Yaren||NR|-6|1669
+Kingston||NF|-291|1680
+Vatican City||VA|419|125
+Jamestown||SH|-159|-57
+Alofi||NU|-191|-1699
+West Island||CC|-122|968
+Grytviken||GS|-543|-365
+Adamstown||PN|-251|-1301
+Port-aux-Français||TF|-493|702
+Ngerulmud||PW|75|1346
+Plymouth||MS|167|-622`.split('\n').map((l) => { const [en, fr, cc, lat, lon] = l.split('|'); return { id: en + ', ' + cc, en, fr: fr || en, cc, at: [lat / 10, lon / 10] }; });
+const plain = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[øłđıəßæœ]/g, (c) => ({ ø: 'o', ł: 'l', đ: 'd', ı: 'i', ə: 'a', ß: 'ss', æ: 'ae', œ: 'oe' })[c]).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+for (const c of CITIES) c.names = [...new Set([plain(c.en), plain(c.fr)])];
+const named = (t) => { const id = t; t = plain(t); return CITIES.find((c) => c.id === id) || CITIES.find((c) => c.names.includes(t)) || t && CITIES.find((c) => c.names.some((n) => n.startsWith(t + ' '))); };
+/* Time zones that are not named after a city in the list. */
+const ZONES = { 'America/Bahia': 'Salvador', 'America/Barbados': 'Bridgetown', 'America/Costa_Rica': 'San José, CR', 'America/El_Salvador': 'San Salvador', 'America/Guadeloupe': 'Basse-Terre', 'America/Guyana': 'Georgetown', 'America/Jamaica': 'Kingston, JM', 'America/Martinique': 'Fort-de-France', 'America/Puerto_Rico': 'San Juan', 'Asia/Bahrain': 'Manama', 'Asia/Brunei': 'Bandar Seri Begawan', 'Asia/Katmandu': 'Kathmandu', 'Asia/Qatar': 'Doha', 'Asia/Rangoon': 'Yangon', 'Asia/Saigon': 'Ho Chi Minh City', 'Atlantic/Cape_Verde': 'Praia', 'Europe/Malta': 'Valletta', 'Europe/Tirane': 'Tirana', 'Indian/Mahe': 'Victoria, SC', 'Indian/Maldives': 'Malé', 'Indian/Mauritius': 'Port Louis', 'Indian/Mayotte': 'Mamoudzou', 'Indian/Reunion': 'Saint-Denis, RE', 'Pacific/Fiji': 'Suva', 'Pacific/Guam': 'Hagåtña', 'Pacific/Tahiti': 'Papeete' };
 const place = (p) => p && Number.isFinite(p.lat) && Math.abs(p.lat) <= 90 && Number.isFinite(p.lon) && Math.abs(p.lon) <= 180 ? { lat: p.lat, lon: p.lon } : null;
-S.city = store.city in CITIES ? store.city : ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'Zurich';
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+S.city = named(store.city || '') || named(ZONES[zone] || zone.split('/').pop()) || named('Zurich');
 S.pos = place(store.pos);
 S.lang = store.lang in WORDS ? store.lang : (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 S.br = Math.max(S.br, S.min);
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ work: S.work, min: S.min, lang: S.lang, br: S.br, lu: S.lu, arr: S.arr, out: S.out, back: S.back, day: S.day, city: S.city, pos: S.pos })); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ work: S.work, min: S.min, lang: S.lang, br: S.br, lu: S.lu, arr: S.arr, out: S.out, back: S.back, day: S.day, city: S.city.id, pos: S.pos })); } catch (e) {} };
 const dayKey = (back) => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 /* The day as it stands at a given time. The break is the one you tapped or typed. Until then it is the usual one from the settings,
    and it moves later while you have not left yet. A break counts for the minimum in the settings at least, and one still running pushes the departure back. */
@@ -157,7 +1653,7 @@ const LIST = [30, 45, 60, 90];
 let undo = null, forget, knock = false, timer, shown = 0, turn = 0;   /* shown: the door's angle on screen */
 const p2 = (n) => String(n).padStart(2, '0');
 let entered = false;   /* true while a finished entry is rewritten; otherwise the field being typed in is left alone */
-const hm = (t) => p2(Math.floor(t / 60) % 24) + ':' + p2(t % 60);
+const hm = (t) => { t = (t % 1440 + 1440) % 1440; return p2(Math.floor(t / 60)) + ':' + p2(t % 60); };
 const dur = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + p2(m % 60) : '');
 const mins = (v) => { const [a, b] = v.split(':').map(Number); return a * 60 + b; };
 
@@ -172,7 +1668,9 @@ function sunTimes(date, [lat, lon]) {
   if (Math.abs(cosH) > 1) return { up: cosH < -1 };
   const half = Math.acos(cosH) / rad / 360, midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const at = (j) => { const d = new Date((j + 10957.5) * 864e5 + 3e4); return Math.floor((d - midnight) / 864e5) * 1440 + d.getHours() * 60 + d.getMinutes(); };   /* read off the clock, so summer time is right */
-  return { up: null, rise: at(noon - half), set: at(noon + half) };
+  /* on your clock, noon in a far city can fall on the day before or after: the nearest one is moved into today */
+  const rise = at(noon - half), set = at(noon + half), move = Math.floor((rise + set) / 2880) * 1440;
+  return { up: null, rise: rise - move, set: set - move };
 }
 const today = () => { const d = new Date(); if (S.now >= 1440) d.setDate(d.getDate() - 1); return d; };
 
@@ -192,24 +1690,24 @@ function draw() {
   const out = end >= 1440 && now < 1440 ? w('tomorrow', hm(end)) : hm(end);
   const [head, sub] = before ? [w('hBefore'), w(none ? 'sNone' : 'sBefore', out)]
     : free ? [w('hFree'), left > -5 ? w('sFree') : w('sDone', out)]
-    : eating ? [w('hEat'), p.back === null && now >= lunch + S.br ? w('sLong', out) : w('sEat', hm(lunch + br), out)]
-    : soon ? [w('hSoon'), w('sSoon', dur(left), out)]
-    : [w('hNot'), w('sNot', out, dur(left))];
+    : [w(eating ? 'hEat' : soon ? 'hSoon' : 'hNot'), w('sDay', out, dur(worked), dur(work)) + (p.back !== null && p.back - S.out < S.min && now >= p.back ? w('short', dur(S.min)) : '')];
   document.documentElement.lang = S.lang;
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = w(e.dataset.t);
+  for (const e of document.querySelectorAll('[data-a]')) e.setAttribute('aria-label', w(e.dataset.a));
   if ($('head').textContent !== head) $('head').textContent = head; $('sub').textContent = sub; $('app').className = free ? 'go' : '';
   document.title = none ? w('name') : free ? w('hFree') : hm(end) + ' · ' + w('name');
 
   /* the day: one straight line from arrival to departure, coloured in as you go */
-  const W = $('line').clientWidth, by = 102, sun = sunTimes(today(), S.pos ? [S.pos.lat, S.pos.lon] : CITIES[S.city]), t0 = Math.max(0, arr - 30), t1 = end + 45;
+  const W = $('line').clientWidth, by = 102, sun = sunTimes(today(), S.pos ? [S.pos.lat, S.pos.lon] : S.city.at), t0 = Math.max(0, arr - 30), t1 = end + 45;
   const X = (t) => 8 + (t - t0) / (t1 - t0) * (W - 16), ax = X(arr), fx = X(end), lx = X(lunch + br / 2), nx = X(Math.min(Math.max(now, t0), t1));
   const to = Math.min(Math.max(nx, ax), fx), flip = nx + 140 > W;
   const colour = (a, b) => { const q = []; for (let x = a + 3; x < b - 3; x += 7) q.push([x + j(1), by - 4 + j(1)], [Math.min(x + 6, b) + j(1), by - 17 + j(1.4)]); return poly(q); };
   const sc = colour(ax, Math.min(to, X(lunch))) + colour(X(lunch + br), to);
   /* the sun's path: a parabola from sunrise to sunset, faint, cut where the line ends */
   const lift = (t) => { const u = (t - sun.rise) / (sun.set - sun.rise); return 4 * u * (1 - u); }, day = sun.up === null;
-  const isDay = day ? [0, 1440].some((k) => now >= sun.rise + k && now < sun.set + k) : sun.up, nowDay = day && now >= sun.set ? now - 1440 : now;   /* past midnight, a shift sees the next day's sun */
-  const path = !day ? '' : [0, 1440].map((k) => { const p = []; for (let t = Math.max(sun.rise + k, t0); t <= Math.min(sun.set + k, t1); t += 10) p.push([X(t), by - 68 * lift(t - k)]); return poly(p); }).join('');
+  const days = [-1440, 0, 1440], shift = day ? days.find((k) => now >= sun.rise + k && now < sun.set + k) : undefined;   /* the sun of the day before or after, for a night shift or a far city */
+  const isDay = day ? shift !== undefined : sun.up, nowDay = now - (shift || 0);
+  const path = !day ? '' : days.map((k) => { const p = []; for (let t = Math.max(sun.rise + k, t0); t <= Math.min(sun.set + k, t1); t += 10) p.push([X(t), by - 68 * lift(t - k)]); return poly(p); }).join('');
   const sunIcon = (x, y, q = 1) => `<g transform="translate(${f(x)} ${f(y)}) scale(${q})"><circle r="15" fill="var(--paper)" opacity=".85"/><circle r="7.5" fill="var(--sunfill)" stroke="var(--sun)" stroke-width="2.4"/>${pen('M0 -11.5V-15M0 11.5V15M-11.5 0H-15M11.5 0H15M-8.2 -8.2L-10.6 -10.6M8.2 8.2L10.6 10.6M8.2 -8.2L10.6 -10.6M-8.2 8.2L-10.6 10.6', 2.2, 'var(--sun)')}</g>`;
   $('draw').setAttribute('viewBox', `0 0 ${W} 134`);
   $('draw').setAttribute('aria-label', w('line', hm(arr), p.back === null ? hm(lunch) : w('to', hm(lunch), hm(p.back)), out) + (day ? w('lineSun', hm(sun.rise), hm(sun.set)) : ''));
@@ -237,7 +1735,7 @@ function draw() {
   const u = day && isDay ? (nowDay - sun.rise) / (sun.set - sun.rise) : .5, sx = 230 + 48 * u, sy = 118 - 46 * 4 * u * (1 - u);
   const moon = (x, y, q) => `<path d="M4 -10A10.5 10.5 0 1 0 10 4A8.5 8.5 0 0 1 4 -10Z" transform="translate(${x} ${y}) scale(${q})" fill="#fdf3cf"/>`;
   const stars = (list) => list.map(([x, y]) => pen(`M${x} ${y}h.01`, 3.4, '#fdf3cf')).join('');
-  const next = !day ? '' : now < sun.rise ? w('rise', hm(sun.rise)) : now < sun.set ? w('set', hm(sun.set)) : now < sun.rise + 1440 ? w('rise', hm(sun.rise)) : w('set', hm(sun.set));
+  const next = !day ? '' : isDay ? w('set', hm(sun.set)) : w('rise', hm(sun.rise));
   const window_ = `<clipPath id="pane"><path d="M218 50H290V124H218Z"/></clipPath><g clip-path="url(#pane)"><path d="M218 50H290V124H218Z" fill="${sky}"/>
     ${isDay ? `<circle cx="${f(sx)}" cy="${f(sy)}" r="8" fill="var(--sunfill)" stroke="var(--sun)" stroke-width="2.4"/>` : moon(272, 72, .9) + stars([[230, 64], [244, 84], [232, 102], [262, 98], [282, 96]])}
     <path d="M214 116Q236 104 256 114T294 108V128H214Z" fill="${isDay ? '#8fcaa5' : '#1d5a3f'}"/></g>
@@ -245,20 +1743,21 @@ function draw() {
   const sign = free ? 'var(--go)' : 'var(--pencil)', G = 'var(--go)', paper = 'fill="var(--paper)"';
   $('leaf').innerHTML = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <rect x="106" y="4" width="78" height="28" rx="6" fill="${free ? G : 'var(--paper)'}" stroke="${sign}" stroke-width="3"/>
-    <path d="M95 226V48H195V226" fill="${isDay ? (low ? sky : '#dcefe2') : sky}"/><path d="M97 160Q125 138 150 158T193 150V226H97Z" fill="${isDay ? '#8fcaa5' : '#1d5a3f'}"/>${pen('M150 226Q138 190 160 157', 9, 'var(--paper)')}
+    ${pen('M24 227Q90 225 150 227T296 226', 3.4)}<path d="M95 226V48H195V226" fill="${isDay ? (low ? sky : '#dcefe2') : sky}"/><path d="M97 160Q125 138 150 158T193 150V226H97Z" fill="${isDay ? '#8fcaa5' : '#1d5a3f'}"/>${pen('M150 226Q138 190 160 157', 9, 'var(--paper)')}
     ${isDay ? sunIcon(160, 92, 1.3).replace('<circle r="15" fill="var(--paper)" opacity=".85"/>', '') : moon(162, 90, 1.3) + stars([[116, 74], [132, 104], [180, 118], [112, 130]])}
     ${pen('M95 226V48H195V226', 4)}${pen(P([[0, 0], [1, 0], [1, 1], [0, 1]]) + 'Z', 4, 'var(--ink)', paper)}${pen(P([[.16, .58], [.84, .58], [.84, .92], [.16, .92]]) + 'Z', 2.4, 'var(--pencil)')}${pen(P([[.88, .52], [.88, .525]]), 7)}
     <g class="eyes">${pen(eyes, rest || free ? 3.2 : knock ? 13 : 9)}</g>${pen(mouth, 3.2)}
     <g transform="translate(22 45) scale(1 .8)">${pen('M222 226L218 204H246L242 226Z', 3.2, 'var(--ink)', paper)}${pen('M232 203Q231 180 233 160M232 190Q216 188 213 172Q229 172 232 190M232 180Q249 178 252 161Q236 162 232 180M233 166Q222 158 227 143Q238 151 233 166', 2.8, 'var(--ink)', paper)}</g>
-    ${window_}${pen('M24 227Q90 225 150 227T296 226', 3.4)}</g><text x="254" y="40" text-anchor="middle" style="font-size:14px;font-weight:600" fill="var(--pencil)">${next}</text><text x="145" y="24" text-anchor="middle" fill="${free ? '#fff' : 'var(--pencil)'}">${w('exit')}</text>`;
-  $('label').textContent = before ? w('lBefore') : free ? w('lFree') : w('lWork', dur(worked), dur(work)) + (p.back !== null && p.back - S.out < S.min && now >= p.back ? w('lShort', dur(S.min)) : '');
+    ${window_}</g><text x="254" y="40" text-anchor="middle" style="font-size:14px;font-weight:600" fill="var(--pencil)">${next}</text><text x="145" y="24" text-anchor="middle" fill="${free ? '#fff' : 'var(--pencil)'}">${w('exit')}</text>`;
+  const due = lunch + S.br - now;   /* until the end of the usual break */
+  $('label').textContent = before ? w('lBefore') : free ? w('lFree') : !eating ? w('lLeft', dur(left)) : p.back !== null ? w('lBack', dur(lunch + br - now)) : due > 0 ? w('lBack', dur(due)) : w('lLate', dur(now - lunch));
 
   /* one button for what comes next, and the three times to type or correct */
   const step = before ? 'arrive' : free ? '' : S.out === null || now < S.out ? (p.noBreak ? 'noBreak' : 'leave') : p.noReturn ? 'noReturn' : eating ? 'return' : '';
   $('next').textContent = step && w(step); $('next').hidden = !step; $('undo').hidden = !undo;
   $('out').disabled = none; $('back').disabled = none || S.out === null;
   for (const [id, v] of [['arr', none ? '' : hm(arr)], ['out', none || S.out === null ? '' : hm(S.out)], ['back', p.back === null ? '' : hm(p.back)], ['lu', hm(S.lu)], ['wh', Math.floor(work / 60) + ':' + p2(work % 60)], ['bm', S.br], ['mb', S.min]]) if (entered || document.activeElement !== $(id)) $(id).value = v;
-  $('city').innerHTML = (S.pos ? '<option value="pos" selected>' + w('here') + '</option>' : '') + Object.keys(CITIES).map((c) => `<option value="${c}"${!S.pos && c === S.city ? ' selected' : ''}>${S.lang === 'en' && TOWNS[c] || c}</option>`).join('');
+  if (document.activeElement !== $('city')) $('city').value = S.pos ? w('here') : S.city[S.lang];
   for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.lang === S.lang);
   for (const b of $('br').children) { b.hidden = b.dataset.br < S.min; b.setAttribute('aria-pressed', Number(b.dataset.br) === S.br); }
 }
@@ -339,7 +1838,40 @@ $('sheet').addEventListener('close', () => { $('bad').textContent = ''; });
 $('lang').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { $('where').textContent = $('oops').textContent = ''; set({ lang: b.dataset.lang }); } });
 $('br').innerHTML = LIST.map((m) => `<button type="button" data-br="${m}">${dur(m)}</button>`).join('');
 $('br').addEventListener('click', (e) => { const b = e.target.closest('[data-br]'); if (b) set({ br: Number(b.dataset.br) }); });
-$('city').addEventListener('change', (e) => { $('where').textContent = ''; if (e.target.value !== 'pos') set({ city: e.target.value, pos: null }); });
+/* The city box: type a few letters of a city or a country, then pick. */
+let found = [], active = 0;
+const country = (cc) => { try { return new Intl.DisplayNames([S.lang], { type: 'region' }).of(cc); } catch (e) { return cc; } };
+const search = (t) => {
+  if (!(t = plain(t))) return [];
+  const lands = new Set([...new Set(CITIES.map((c) => c.cc))].filter((cc) => t.length > 2 && plain(country(cc)).startsWith(t)));
+  const rank = (c) => c.names.some((n) => n.startsWith(t)) ? 0 : c.names.some((n) => (' ' + n).includes(' ' + t)) ? 1 : lands.has(c.cc) ? 2 : 3;
+  return [0, 1, 2].flatMap((k) => CITIES.filter((c) => rank(c) === k)).slice(0, 5);
+};
+const list = (cities) => {
+  found = cities; active = 0;
+  $('found').replaceChildren(...found.map((c, i) => {
+    const li = document.createElement('li'), land = document.createElement('span');
+    li.id = 'c' + i; li.role = 'option'; li.dataset.i = i; land.textContent = country(c.cc); li.append(c[S.lang], land); return li;
+  }));
+  $('city').setAttribute('aria-expanded', found.length > 0); mark(0);
+};
+const mark = (i) => {
+  active = i; [...$('found').children].forEach((li, k) => li.setAttribute('aria-selected', k === i));
+  if (found.length) $('city').setAttribute('aria-activedescendant', 'c' + i); else $('city').removeAttribute('aria-activedescendant');
+};
+const choose = (city) => { list([]); $('where').textContent = ''; if (city) set({ city, pos: null }); $('city').blur(); draw(); };
+$('city').addEventListener('focus', () => { $('city').select(); setTimeout(() => $('city').closest('.row').scrollIntoView({ block: 'start' }), 300); });   /* once the keyboard is up, room for the list */
+$('city').addEventListener('input', () => { list(search($('city').value)); $('where').textContent = $('city').value.trim() && !found.length ? w('none') : ''; });
+$('city').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); if (found.length) choose(found[active]); else if (!$('where').textContent) choose(); }
+  else if (e.key === 'Escape' && found.length) { e.preventDefault(); choose(); }
+  else if (found.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); mark((active + (e.key === 'ArrowDown' ? 1 : found.length - 1)) % found.length); }
+});
+/* Leaving the box with a full name picks it; anything else puts the old city back. */
+$('city').addEventListener('blur', () => { const t = plain($('city').value), c = found.find((c) => c.names.includes(t)); list([]); $('where').textContent = ''; if (c) set({ city: c, pos: null }); else setTimeout(draw); });
+$('found').addEventListener('pointerdown', (e) => e.preventDefault());
+$('found').addEventListener('mousedown', (e) => e.preventDefault());
+$('found').addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) choose(found[li.dataset.i]); });
 $('locate').addEventListener('click', () => {
   const no = () => { $('where').textContent = w('lost'); };
   if (!navigator.geolocation) return no();
