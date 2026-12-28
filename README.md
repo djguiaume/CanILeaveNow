@@ -9,7 +9,7 @@ Open it: https://djguiaume.github.io/CanILeaveNow/
 - The page follows the clock and answers: not yet, almost, or yes. The line shows your arrival, your break, now and the time you can leave.
 - The door opens a little in the last hour, and wide when your day is complete.
 - The departure time uses your real break, which counts for the minimum in the settings at least (30 minutes at first). A break that runs long pushes the departure back.
-- Work time, your usual break, the minimum break and the language are in the settings. The usual break is used until you enter the real one.
+- Work time, your usual break, the minimum break and the language are in the settings. The usual break is used until you enter the real one. Times there can be typed as 8.4 or 8:24.
 - The sun follows its arc over the line, from sunrise to sunset, and the window shows what it looks like outside. Choose a city in the settings, or use your position.
 - It works offline after the first visit. Nothing is loaded from another site, and sunrise and sunset are worked out in the page.
 - Your times and your place stay in your browser. There is no account and no server.

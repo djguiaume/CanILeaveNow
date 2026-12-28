@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Puis-je partir ?</title>
 <meta name="description" content="Can I leave now? When your work day is complete, and a door that opens when you can go. Puis-je partir ? L'heure à laquelle votre journée est complète, et une porte qui s'ouvre.">
-<meta name="version" content="0.5.0">
+<meta name="version" content="0.6.0">
 <!-- Nothing may be loaded from, or sent to, anywhere else: the page has to work offline. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; worker-src 'self'">
 <meta name="theme-color" content="#fcfcfa">
@@ -35,7 +35,7 @@ h1{margin:0;font-weight:800;font-size:clamp(40px,12vw,72px);line-height:1.08}
 .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.2s infinite}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 .field{height:48px;border:2.5px solid var(--ink);border-radius:10px 12px 9px 13px;background:none;padding:0 8px}
-input[type=time]{width:114px;font-size:17px}:disabled{opacity:.4}input[type=number]{width:58px}
+input[type=time]{width:114px;font-size:17px}:disabled{opacity:.4}input[type=text]{width:74px;text-align:center}.hm input[type=text]{width:58px}
 input::-webkit-calendar-picker-indicator{display:none}
 select{font:inherit;color:inherit;max-width:170px}
 .day{display:grid;gap:8px;justify-items:center}.next{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px;min-height:50px}
@@ -48,6 +48,7 @@ h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
 .br{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.br.two{grid-template-columns:repeat(2,86px)}
 .br button{min-height:48px;border:2.5px solid transparent;border-radius:12px 10px 13px 9px;font-weight:600;font-size:17px}
 .br [aria-pressed=true]{border-color:var(--ink);font-weight:800}
+.row small{display:block;font-size:16px;color:var(--pencil)}.bad{margin:0;font-size:16px;font-weight:600}.bad:empty{margin-bottom:-10px}
 .note{margin:4px 0 0;font-size:16px;color:var(--pencil)}
 .ok,#next{background:var(--ink);color:var(--paper);min-height:50px;padding:0 26px;border-radius:14px 12px 15px 11px;font-weight:800}.ok{justify-self:end}#next{padding:0 20px}
 @media(max-width:699px){dialog{margin:auto auto 12px}}
@@ -68,11 +69,12 @@ h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
 </main>
 <dialog id="sheet" aria-labelledby="st"><form method="dialog">
   <div class="row"><h2 id="st" data-t="title"></h2><button class="ok" data-t="close"></button></div>
-  <div class="row"><span data-t="work"></span><span class="hm"><input class="field" type="number" id="wh" min="0" max="12" inputmode="numeric" data-a="hours"> h <input class="field" type="number" id="wm" min="0" max="59" inputmode="numeric" data-a="minutes"></span></div>
-  <div class="row"><label for="lu" data-t="lu"></label><input class="field" type="time" id="lu"></div>
-  <div><div class="row"><label for="bm" data-t="bm"></label><span class="hm"><input class="field" type="number" id="bm" min="0" max="240" inputmode="numeric"> min</span></div>
+  <p class="bad" id="bad" role="status"></p>
+  <div class="row"><label for="wh"><span data-t="work"></span><small data-t="eg"></small></label><input class="field" type="text" id="wh" autocomplete="off" enterkeyhint="done"></div>
+  <div class="row"><label for="lu" data-t="lu"></label><input class="field" type="text" id="lu" autocomplete="off" enterkeyhint="done"></div>
+  <div><div class="row"><label for="bm" data-t="bm"></label><span class="hm"><input class="field" type="text" id="bm" autocomplete="off" enterkeyhint="done"> min</span></div>
   <div class="br" id="br"></div></div>
-  <div><div class="row"><label for="mb" data-t="mb"></label><span class="hm"><input class="field" type="number" id="mb" min="0" max="120" inputmode="numeric"> min</span></div><p class="note" data-t="note"></p></div>
+  <div><div class="row"><label for="mb" data-t="mb"></label><span class="hm"><input class="field" type="text" id="mb" autocomplete="off" enterkeyhint="done"> min</span></div><p class="note" data-t="note"></p></div>
   <div><div class="row"><label for="city" data-t="city"></label><select class="field" id="city"></select></div>
   <button class="link" id="locate" type="button" data-t="locate"></button><p class="note" id="where" aria-live="polite"></p></div>
   <div class="row"><span data-t="lang"></span><div class="br two" id="lang"><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="en" lang="en">English</button></div></div>
@@ -85,8 +87,8 @@ const $ = (id) => document.getElementById(id);
 /* Every word on the page, in both languages. {a}, {b}... are filled in by w(). */
 const WORDS = {
   fr: { name: 'Puis-je partir\u00a0?', settings: 'réglages', undo: 'annuler', arr: 'arrivée', out: 'pause', back: 'retour',
-    title: 'Réglages', work: 'Travail', hours: 'Heures', minutes: 'Minutes', lu: 'Pause vers', bm: 'Durée de la pause', mb: 'Pause minimale',
-    note: "Une pause plus courte compte comme la pause minimale. La durée sert tant que vous n'avez pas entré votre vraie pause.",
+    title: 'Réglages', work: 'Travail', eg: '8.4 ou 8:24', bad: 'Entrez une heure ou une durée comme 8.4 ou 8:24.', lu: 'Pause vers', bm: 'Durée de la pause', mb: 'Pause minimale',
+    note: "Une pause plus courte compte comme le minimum. La durée sert en attendant votre vraie pause.",
     city: 'Soleil à', here: 'ma position', locate: 'utiliser ma position', lang: 'Langue', close: 'Fermer',
     hBefore: 'Bonjour\u00a0!', sNone: 'En arrivant maintenant, départ à {a}.', sBefore: 'Départ à {a}.',
     hFree: 'Oui, allez-y\u00a0!', sFree: 'Journée complète. Bonne soirée.', sDone: 'Journée finie à {a}. Bonne soirée.',
@@ -99,7 +101,7 @@ const WORDS = {
     badOut: 'La pause doit être après votre arrivée.', badBack: 'Le retour doit être après le début de la pause.',
     seek: 'Recherche…', found: 'Position gardée dans ce navigateur.', lost: 'Position indisponible. Choisissez une ville.' },
   en: { name: 'Can I leave now?', settings: 'settings', undo: 'undo', arr: 'arrived', out: 'break', back: 'back',
-    title: 'Settings', work: 'Work', hours: 'Hours', minutes: 'Minutes', lu: 'Break around', bm: 'Break length', mb: 'Minimum break',
+    title: 'Settings', work: 'Work', eg: '8.4 or 8:24', bad: 'Enter a time or a length like 8.4 or 8:24.', lu: 'Break around', bm: 'Break length', mb: 'Minimum break',
     note: 'A shorter break counts as the minimum. The length is used until you enter your real break.',
     city: 'Sun in', here: 'my location', locate: 'use my location', lang: 'Language', close: 'Close',
     hBefore: 'Hello!', sNone: 'Arrive now and leave at {a}.', sBefore: 'Leave at {a}.',
@@ -154,6 +156,7 @@ function clock() {
 const LIST = [30, 45, 60, 90];
 let undo = null, forget, knock = false, timer, shown = 0, turn = 0;   /* shown: the door's angle on screen */
 const p2 = (n) => String(n).padStart(2, '0');
+let entered = false;   /* true while a finished entry is rewritten; otherwise the field being typed in is left alone */
 const hm = (t) => p2(Math.floor(t / 60) % 24) + ':' + p2(t % 60);
 const dur = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + p2(m % 60) : '');
 const mins = (v) => { const [a, b] = v.split(':').map(Number); return a * 60 + b; };
@@ -194,7 +197,6 @@ function draw() {
     : [w('hNot'), w('sNot', out, dur(left))];
   document.documentElement.lang = S.lang;
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = w(e.dataset.t);
-  for (const e of document.querySelectorAll('[data-a]')) e.setAttribute('aria-label', w(e.dataset.a));
   if ($('head').textContent !== head) $('head').textContent = head; $('sub').textContent = sub; $('app').className = free ? 'go' : '';
   document.title = none ? w('name') : free ? w('hFree') : hm(end) + ' · ' + w('name');
 
@@ -255,11 +257,10 @@ function draw() {
   const step = before ? 'arrive' : free ? '' : S.out === null || now < S.out ? (p.noBreak ? 'noBreak' : 'leave') : p.noReturn ? 'noReturn' : eating ? 'return' : '';
   $('next').textContent = step && w(step); $('next').hidden = !step; $('undo').hidden = !undo;
   $('out').disabled = none; $('back').disabled = none || S.out === null;
-  for (const [id, v] of [['arr', none ? '' : hm(arr)], ['out', none || S.out === null ? '' : hm(S.out)], ['back', p.back === null ? '' : hm(p.back)], ['lu', hm(S.lu)], ['wh', Math.floor(work / 60)], ['wm', work % 60], ['bm', S.br], ['mb', S.min]]) if (document.activeElement !== $(id)) $(id).value = v;
+  for (const [id, v] of [['arr', none ? '' : hm(arr)], ['out', none || S.out === null ? '' : hm(S.out)], ['back', p.back === null ? '' : hm(p.back)], ['lu', hm(S.lu)], ['wh', Math.floor(work / 60) + ':' + p2(work % 60)], ['bm', S.br], ['mb', S.min]]) if (entered || document.activeElement !== $(id)) $(id).value = v;
   $('city').innerHTML = (S.pos ? '<option value="pos" selected>' + w('here') + '</option>' : '') + Object.keys(CITIES).map((c) => `<option value="${c}"${!S.pos && c === S.city ? ' selected' : ''}>${S.lang === 'en' && TOWNS[c] || c}</option>`).join('');
-  $('bm').min = S.min;
   for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.lang === S.lang);
-  $('br').innerHTML = LIST.filter((m) => m >= S.min).map((m) => `<button type="button" data-br="${m}" aria-pressed="${m === S.br}">${dur(m)}</button>`).join('');
+  for (const b of $('br').children) { b.hidden = b.dataset.br < S.min; b.setAttribute('aria-pressed', Number(b.dataset.br) === S.br); }
 }
 /* The door turns to its new angle instead of jumping there. */
 const still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -307,7 +308,20 @@ $('back').addEventListener('change', (e) => {
   if (t === null) return wrong('back', w('badBack'));
   times({ back: t });
 });
-const num = (id, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number($(id).value) || 0)));
+/* The settings take 8.4, 8,4, 8:24 or 8h24. A whole number is hours, or minutes in the fields marked "min".
+   Gives minutes, or null when it makes no sense or is out of range. */
+const span = (v, lo, hi, whole = 60) => {
+  v = v.toLowerCase().replace(/\s|min$/g, '');
+  const c = /^(\d{1,2})[:h]([0-5]?\d)?$/.exec(v), d = /^(\d*[.,]\d+|\d+)(h?)$/.exec(v);
+  const m = c ? c[1] * 60 + Number(c[2] || 0) : d ? Math.round(d[1].replace(',', '.') * (/[.,]/.test(d[1]) || d[2] ? 60 : whole)) : -1;
+  return m >= lo && m <= hi ? m : null;
+};
+let refused = 0;   /* when an entry was last turned down */
+const field = (id, lo, hi, whole, use) => $(id).addEventListener('change', (e) => {
+  const m = span(e.target.value, lo, hi, whole);
+  $('bad').textContent = m === null ? w('bad') : ''; refused = m === null ? performance.now() : 0;
+  entered = true; if (m === null) draw(); else set(use(m)); entered = false;
+});
 
 $('door').addEventListener('click', () => {
   clock();
@@ -315,11 +329,15 @@ $('door').addEventListener('click', () => {
   knock = true; draw(); clearTimeout(timer); timer = setTimeout(() => { knock = false; draw(); }, 700);
 });
 $('arr').addEventListener('change', (e) => e.target.value ? arrive(mins(e.target.value)) : times({ arr: null, out: null, back: null }));
-$('lu').addEventListener('change', (e) => e.target.value && set({ lu: mins(e.target.value) }));
-for (const id of ['wh', 'wm']) $(id).addEventListener('change', () => set({ work: Math.max(1, num('wh', 0, 12) * 60 + num('wm', 0, 59)) }));
-$('bm').addEventListener('change', () => { set({ br: num('bm', S.min, 240) }); $('bm').value = S.br; });
-$('mb').addEventListener('change', () => { const min = num('mb', 0, 120); set({ min, br: Math.max(S.br, min) }); $('mb').value = min; });
+field('wh', 1, 779, 60, (work) => ({ work }));
+field('lu', 0, 1439, 60, (lu) => ({ lu }));
+field('bm', 0, 240, 1, (m) => ({ br: Math.max(m, S.min) }));
+field('mb', 0, 120, 1, (min) => ({ min, br: Math.max(S.br, min) }));
+/* Closing right after a wrong entry keeps the settings open once, so the message is seen. */
+$('sheet').firstElementChild.addEventListener('submit', (e) => { if (refused && performance.now() - refused < 600) e.preventDefault(); refused = 0; });
+$('sheet').addEventListener('close', () => { $('bad').textContent = ''; });
 $('lang').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { $('where').textContent = $('oops').textContent = ''; set({ lang: b.dataset.lang }); } });
+$('br').innerHTML = LIST.map((m) => `<button type="button" data-br="${m}">${dur(m)}</button>`).join('');
 $('br').addEventListener('click', (e) => { const b = e.target.closest('[data-br]'); if (b) set({ br: Number(b.dataset.br) }); });
 $('city').addEventListener('change', (e) => { $('where').textContent = ''; if (e.target.value !== 'pos') set({ city: e.target.value, pos: null }); });
 $('locate').addEventListener('click', () => {
