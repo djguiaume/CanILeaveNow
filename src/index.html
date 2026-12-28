@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Puis-je partir ?</title>
-<meta name="description" content="Puis-je partir ? L'heure à laquelle votre journée de travail est complète, et une porte qui s'ouvre quand vous pouvez y aller.">
-<meta name="version" content="0.3.0">
+<meta name="description" content="Can I leave now? When your work day is complete, and a door that opens when you can go. Puis-je partir ? L'heure à laquelle votre journée est complète, et une porte qui s'ouvre.">
+<meta name="version" content="0.6.0">
 <!-- Nothing may be loaded from, or sent to, anywhere else: the page has to work offline. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; worker-src 'self'">
 <meta name="theme-color" content="#fcfcfa">
@@ -30,75 +30,133 @@ h1{margin:0;font-weight:800;font-size:clamp(40px,12vw,72px);line-height:1.08}
 #line svg{display:block;width:100%;height:100%;overflow:visible}
 #line text{font:600 15px "Shantell Sans",cursive}
 #door{place-self:center;display:grid;justify-items:center;gap:6px;font-weight:700;font-size:19px}
-#door svg{height:clamp(150px,36svh,380px);overflow:visible}
+#door svg{height:clamp(140px,calc(100svh - 512px),380px);overflow:visible}
 #door text{font:800 16px "Shantell Sans",cursive}
 .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.2s infinite}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 .field{height:48px;border:2.5px solid var(--ink);border-radius:10px 12px 9px 13px;background:none;padding:0 8px}
-input[type=time]{width:114px;font-size:17px}input[type=number]{width:58px}
+input[type=time]{width:114px;font-size:17px}:disabled{opacity:.4}input[type=text]{width:74px;text-align:center}.hm input[type=text]{width:58px}
 input::-webkit-calendar-picker-indicator{display:none}
 select{font:inherit;color:inherit;max-width:170px}
-.set{justify-content:center;gap:16px}.link,.br button,.hm{white-space:nowrap}.set label{display:flex;align-items:center;gap:8px;font-weight:600}
+.day{display:grid;gap:8px;justify-items:center}.next{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px;min-height:50px}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,118px));gap:8px}.link,.br button,.hm{white-space:nowrap}.set label{font-size:16px;font-weight:600;text-align:center}.set input{display:block;width:100%;padding:0 4px;font-size:16px;text-align:center}
+#oops{margin:0;font-size:16px;color:var(--pencil)}#oops:empty{display:none}
 dialog{border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:20px 18px;width:min(400px,100vw - 24px);border-radius:22px 18px 20px 16px;margin:auto}
 dialog::backdrop{background:rgb(28 28 30/.5)}
-dialog form{display:grid;gap:14px}
+dialog form{display:grid;gap:10px}
 h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
-.br{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.br{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.br.two{grid-template-columns:repeat(2,86px)}
 .br button{min-height:48px;border:2.5px solid transparent;border-radius:12px 10px 13px 9px;font-weight:600;font-size:17px}
 .br [aria-pressed=true]{border-color:var(--ink);font-weight:800}
+.row small{display:block;font-size:16px;color:var(--pencil)}.bad{margin:0;font-size:16px;font-weight:600}.bad:empty{margin-bottom:-10px}
 .note{margin:4px 0 0;font-size:16px;color:var(--pencil)}
-.ok{justify-self:end;background:var(--ink);color:var(--paper);min-height:50px;padding:0 26px;border-radius:14px 12px 15px 11px;font-weight:800}
+.ok,#next{background:var(--ink);color:var(--paper);min-height:50px;padding:0 26px;border-radius:14px 12px 15px 11px;font-weight:800}.ok{justify-self:end}#next{padding:0 20px}
 @media(max-width:699px){dialog{margin:auto auto 12px}}
 @media(prefers-reduced-motion:reduce){.eyes{animation:none}}
 </style>
 </head>
 <body>
 <main id="app">
-  <div class="row"><b>Puis-je partir ?</b><button class="link" id="openSet" type="button">réglages</button></div>
+  <div class="row"><b data-t="name"></b><button class="link" id="openSet" type="button" data-t="settings"></button></div>
   <div><h1 id="head" aria-live="polite"></h1><p id="sub"></p></div>
   <div id="line"><svg id="draw" role="img"></svg></div>
   <button type="button" id="door"><svg id="leaf" viewBox="8 0 296 246" aria-hidden="true"></svg><span id="label"></span></button>
-  <div class="row set"><label>arrivée <input class="field" type="time" id="arr"></label><button class="link" id="pause" type="button"></button></div>
+  <div class="day">
+    <div class="next"><button id="next" type="button"></button><button class="link" id="undo" type="button" hidden data-t="undo"></button></div>
+    <div class="set"><label><span data-t="arr"></span><input class="field" type="time" id="arr"></label><label><span data-t="out"></span><input class="field" type="time" id="out"></label><label><span data-t="back"></span><input class="field" type="time" id="back"></label></div>
+    <p id="oops" role="status"></p>
+  </div>
 </main>
 <dialog id="sheet" aria-labelledby="st"><form method="dialog">
-  <h2 id="st">Réglages</h2>
-  <div class="row"><span>Travail</span><span class="hm"><input class="field" type="number" id="wh" min="0" max="12" inputmode="numeric" aria-label="Heures"> h <input class="field" type="number" id="wm" min="0" max="59" inputmode="numeric" aria-label="Minutes"></span></div>
-  <div class="row"><label for="lu">Pause vers</label><input class="field" type="time" id="lu"></div>
-  <div><div class="row"><label for="bm">Durée de la pause</label><span class="hm"><input class="field" type="number" id="bm" min="30" max="240" inputmode="numeric"> min</span></div>
-  <div class="br" id="br"></div><p class="note">30 min au minimum.</p></div>
-  <div><div class="row"><label for="city">Soleil à</label><select class="field" id="city"></select></div>
-  <button class="link" id="locate" type="button">utiliser ma position</button><p class="note" id="where" aria-live="polite"></p></div>
-  <button class="ok">Fermer</button>
+  <div class="row"><h2 id="st" data-t="title"></h2><button class="ok" data-t="close"></button></div>
+  <p class="bad" id="bad" role="status"></p>
+  <div class="row"><label for="wh"><span data-t="work"></span><small data-t="eg"></small></label><input class="field" type="text" id="wh" autocomplete="off" enterkeyhint="done"></div>
+  <div class="row"><label for="lu" data-t="lu"></label><input class="field" type="text" id="lu" autocomplete="off" enterkeyhint="done"></div>
+  <div><div class="row"><label for="bm" data-t="bm"></label><span class="hm"><input class="field" type="text" id="bm" autocomplete="off" enterkeyhint="done"> min</span></div>
+  <div class="br" id="br"></div></div>
+  <div><div class="row"><label for="mb" data-t="mb"></label><span class="hm"><input class="field" type="text" id="mb" autocomplete="off" enterkeyhint="done"> min</span></div><p class="note" data-t="note"></p></div>
+  <div><div class="row"><label for="city" data-t="city"></label><select class="field" id="city"></select></div>
+  <button class="link" id="locate" type="button" data-t="locate"></button><p class="note" id="where" aria-live="polite"></p></div>
+  <div class="row"><span data-t="lang"></span><div class="br two" id="lang"><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="en" lang="en">English</button></div></div>
 </form></dialog>
 <script>
 {
 const $ = (id) => document.getElementById(id);
 /* Times are minutes since midnight of the day you arrived, so a shift that ends after midnight goes past 1440.
-   Everything is kept in this browser only: the settings, and today's arrival with its date. */
+   Everything is kept in this browser only: the settings, and today's times with their date. */
+/* Every word on the page, in both languages. {a}, {b}... are filled in by w(). */
+const WORDS = {
+  fr: { name: 'Puis-je partir\u00a0?', settings: 'réglages', undo: 'annuler', arr: 'arrivée', out: 'pause', back: 'retour',
+    title: 'Réglages', work: 'Travail', eg: '8.4 ou 8:24', bad: 'Entrez une heure ou une durée comme 8.4 ou 8:24.', lu: 'Pause vers', bm: 'Durée de la pause', mb: 'Pause minimale',
+    note: "Une pause plus courte compte comme le minimum. La durée sert en attendant votre vraie pause.",
+    city: 'Soleil à', here: 'ma position', locate: 'utiliser ma position', lang: 'Langue', close: 'Fermer',
+    hBefore: 'Bonjour\u00a0!', sNone: 'En arrivant maintenant, départ à {a}.', sBefore: 'Départ à {a}.',
+    hFree: 'Oui, allez-y\u00a0!', sFree: 'Journée complète. Bonne soirée.', sDone: 'Journée finie à {a}. Bonne soirée.',
+    hEat: 'Bon appétit', sEat: 'Retour à {a}, départ à {b}.', sLong: 'La pause continue. Départ à {a}.',
+    hSoon: 'Presque\u00a0!', sSoon: 'Encore {a}. Départ à {b}.', hNot: 'Pas encore', sNot: 'Départ à {a}, dans {b}.', tomorrow: '{a} demain',
+    line: 'Ligne de la journée : arrivée {a}, pause {b}, départ {c}', lineSun: ', soleil de {a} à {b}', to: '{a} à {b}',
+    now: 'maintenant {a}', rise: 'lever {a}', set: 'coucher {a}', exit: 'sortie',
+    lBefore: 'Bonne journée', lFree: 'À demain\u00a0!', lWork: '{a} sur {b}', lShort: ', pause comptée {a}',
+    arrive: "J'arrive", leave: 'Je pars manger', return: 'Je suis de retour', noBreak: "J'ai oublié ma pause", noReturn: "J'ai oublié mon retour",
+    badOut: 'La pause doit être après votre arrivée.', badBack: 'Le retour doit être après le début de la pause.',
+    seek: 'Recherche…', found: 'Position gardée dans ce navigateur.', lost: 'Position indisponible. Choisissez une ville.' },
+  en: { name: 'Can I leave now?', settings: 'settings', undo: 'undo', arr: 'arrived', out: 'break', back: 'back',
+    title: 'Settings', work: 'Work', eg: '8.4 or 8:24', bad: 'Enter a time or a length like 8.4 or 8:24.', lu: 'Break around', bm: 'Break length', mb: 'Minimum break',
+    note: 'A shorter break counts as the minimum. The length is used until you enter your real break.',
+    city: 'Sun in', here: 'my location', locate: 'use my location', lang: 'Language', close: 'Close',
+    hBefore: 'Hello!', sNone: 'Arrive now and leave at {a}.', sBefore: 'Leave at {a}.',
+    hFree: 'Yes, you can!', sFree: 'All done. Have a good evening.', sDone: 'Done at {a}. Have a good evening.',
+    hEat: 'Enjoy lunch!', sEat: 'Back at {a}, leave at {b}.', sLong: 'Break still going. Leave at {a}.',
+    hSoon: 'Almost!', sSoon: '{a} to go. Leave at {b}.', hNot: 'Not yet', sNot: 'Leave at {a}, in {b}.', tomorrow: '{a} tomorrow',
+    line: 'Line of the day: arrived {a}, break {b}, leave {c}', lineSun: ', sun from {a} to {b}', to: '{a} to {b}',
+    now: 'now {a}', rise: 'sunrise {a}', set: 'sunset {a}', exit: 'exit',
+    lBefore: 'Have a good day', lFree: 'See you tomorrow!', lWork: '{a} of {b}', lShort: ', break counted as {a}',
+    arrive: "I'm here", leave: "I'm off to lunch", return: "I'm back", noBreak: 'I forgot my break', noReturn: 'I forgot my return',
+    badOut: 'The break must be after you arrived.', badBack: 'You must come back after the break starts.',
+    seek: 'Searching…', found: 'Location kept in this browser.', lost: 'Location unavailable. Pick a city.' }
+};
+const TOWNS = { 'Genève': 'Geneva', 'Berne': 'Bern', 'Bâle': 'Basel', 'Bruxelles': 'Brussels' };   /* English names, where they differ */
+const w = (k, a, b, c) => WORDS[S.lang][k].replace(/\{(\w)\}/g, (_, x) => ({ a, b, c })[x]);
 const KEY = 'canileavenow';
 let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const ok = (v, lo, hi, otherwise) => Number.isInteger(v) && v >= lo && v <= hi ? v : otherwise;
-const S = { work: ok(store.work, 1, 779, 504), br: ok(store.br, 30, 240, 30), lu: ok(store.lu, 0, 1439, 720), arr: ok(store.arr, 0, 1439, null), day: store.day || '', now: 0 };
+const S = { work: ok(store.work, 1, 779, 504), min: ok(store.min, 0, 120, 30), br: ok(store.br, 0, 240, 30), lu: ok(store.lu, 0, 1439, 720), arr: ok(store.arr, 0, 1439, null), out: ok(store.out, 0, 2879, null), back: ok(store.back, 0, 2879, null), day: store.day || '', now: 0 };
 /* Where the sun is: a city from the list, or your position rounded to about 1 km. Until you choose, the city of your time zone. */
 const CITIES = { 'Zurich': [47.37, 8.54], 'Genève': [46.2, 6.14], 'Lausanne': [46.52, 6.63], 'Berne': [46.95, 7.45], 'Bâle': [47.56, 7.59], 'Paris': [48.86, 2.35], 'Lyon': [45.76, 4.84], 'Marseille': [43.3, 5.37], 'Lille': [50.63, 3.06], 'Bruxelles': [50.85, 4.35], 'Luxembourg': [49.61, 6.13] };
 const ZONES = { 'Europe/Zurich': 'Zurich', 'Europe/Paris': 'Paris', 'Europe/Brussels': 'Bruxelles', 'Europe/Luxembourg': 'Luxembourg' };
 const place = (p) => p && Number.isFinite(p.lat) && Math.abs(p.lat) <= 90 && Number.isFinite(p.lon) && Math.abs(p.lon) <= 180 ? { lat: p.lat, lon: p.lon } : null;
 S.city = store.city in CITIES ? store.city : ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'Zurich';
 S.pos = place(store.pos);
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ work: S.work, br: S.br, lu: S.lu, arr: S.arr, day: S.day, city: S.city, pos: S.pos })); } catch (e) {} };
+S.lang = store.lang in WORDS ? store.lang : (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+S.br = Math.max(S.br, S.min);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ work: S.work, min: S.min, lang: S.lang, br: S.br, lu: S.lu, arr: S.arr, out: S.out, back: S.back, day: S.day, city: S.city, pos: S.pos })); } catch (e) {} };
 const dayKey = (back) => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+/* The day as it stands at a given time. The break is the one you tapped or typed. Until then it is the usual one from the settings,
+   and it moves later while you have not left yet. A break counts for the minimum in the settings at least, and one still running pushes the departure back. */
+const LATE = 120, LOST = 180;   /* minutes: when a break, or a return, looks forgotten */
+function plan(now) {
+  const { work, out } = S, none = S.arr === null, arr = none ? now : S.arr, back = out === null ? null : S.back;
+  const usual = arr <= S.lu && S.lu < arr + work ? S.lu : arr + Math.round(work / 2);
+  const noBreak = !none && S.br > 0 && out === null && now >= usual + LATE, noReturn = out !== null && back === null && now >= out + LOST;
+  const lunch = out ?? (noBreak ? usual : Math.max(usual, none ? 0 : now));
+  const br = back !== null ? Math.max(S.min, back - out) : out !== null && !noReturn ? Math.max(S.br, now - out) : S.br;
+  const end = arr + work + br, eating = out !== null && now >= out && !noReturn && (back === null || now < back);
+  return { none, arr, back, usual, noBreak, noReturn, lunch, br, end, eating };
+}
 /* Reads the clock. Yesterday's arrival still counts for a shift that runs past midnight, until 3 hours after its end. */
 function clock() {
-  const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), end = S.arr + S.work + S.br;
+  const d = new Date(), t = d.getHours() * 60 + d.getMinutes();
   S.now = t;
   if (S.arr === null || S.day === dayKey(0)) return;
+  const { end } = plan(t + 1440);
   if (S.day === dayKey(1) && end > 1440 && t + 1440 < end + 180) S.now = t + 1440;
-  else S.arr = null;
+  else S.arr = S.out = S.back = null;
 }
 const LIST = [30, 45, 60, 90];
-let knock = false, timer, shown = 0, turn = 0;   /* shown: the door's angle on screen */
+let undo = null, forget, knock = false, timer, shown = 0, turn = 0;   /* shown: the door's angle on screen */
 const p2 = (n) => String(n).padStart(2, '0');
+let entered = false;   /* true while a finished entry is rewritten; otherwise the field being typed in is left alone */
 const hm = (t) => p2(Math.floor(t / 60) % 24) + ':' + p2(t % 60);
 const dur = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + p2(m % 60) : '');
 const mins = (v) => { const [a, b] = v.split(':').map(Number); return a * 60 + b; };
@@ -128,39 +186,41 @@ const pen = (d, w = 3, c = 'var(--ink)', more = '') => `<path d="${d}" stroke="$
 
 function draw() {
   seed = 7;
-  const { now, work, br } = S, none = S.arr === null, arr = none ? now : S.arr, end = arr + work + br, left = end - now;
-  const lunch = arr <= S.lu && S.lu < arr + work ? S.lu : arr + Math.round(work / 2);
-  const inDay = Math.min(Math.max(now, arr), end), worked = inDay - arr - Math.min(Math.max(inDay - lunch, 0), br);
-  const before = none || now < arr, free = !before && left <= 0, eating = now >= lunch && now < lunch + br && !free, soon = left <= 60;
-  const out = hm(end) + (end >= 1440 && now < 1440 ? ' demain' : '');
-  const [head, sub] = before ? ['Bonjour\u00a0!', (none ? 'En arrivant maintenant, départ à ' : 'Départ à ') + out + '.']
-    : free ? ['Oui, allez-y\u00a0!', left > -5 ? 'Journée complète. Bonne soirée.' : 'Journée finie à ' + out + '. Bonne soirée.']
-    : eating ? ['Bon appétit', 'Reprise à ' + hm(lunch + br) + ', départ à ' + out + '.']
-    : soon ? ['Presque\u00a0!', 'Encore ' + dur(left) + '. Départ à ' + out + '.']
-    : ['Pas encore', 'Départ à ' + out + ', dans ' + dur(left) + '.'];
+  const { now, work } = S, p = plan(now), { none, arr, lunch, br, end, eating } = p, left = end - now;
+  const inDay = Math.min(Math.max(now, arr), end), worked = Math.min(work, inDay - arr - Math.min(Math.max(inDay - lunch, 0), br));
+  const before = none || now < arr, free = !before && left <= 0, soon = left <= 60;
+  const out = end >= 1440 && now < 1440 ? w('tomorrow', hm(end)) : hm(end);
+  const [head, sub] = before ? [w('hBefore'), w(none ? 'sNone' : 'sBefore', out)]
+    : free ? [w('hFree'), left > -5 ? w('sFree') : w('sDone', out)]
+    : eating ? [w('hEat'), p.back === null && now >= lunch + S.br ? w('sLong', out) : w('sEat', hm(lunch + br), out)]
+    : soon ? [w('hSoon'), w('sSoon', dur(left), out)]
+    : [w('hNot'), w('sNot', out, dur(left))];
+  document.documentElement.lang = S.lang;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = w(e.dataset.t);
   if ($('head').textContent !== head) $('head').textContent = head; $('sub').textContent = sub; $('app').className = free ? 'go' : '';
-  document.title = none ? 'Puis-je partir ?' : free ? 'Oui, allez-y !' : hm(end) + ' · Puis-je partir ?';
+  document.title = none ? w('name') : free ? w('hFree') : hm(end) + ' · ' + w('name');
 
   /* the day: one straight line from arrival to departure, coloured in as you go */
   const W = $('line').clientWidth, by = 102, sun = sunTimes(today(), S.pos ? [S.pos.lat, S.pos.lon] : CITIES[S.city]), t0 = Math.max(0, arr - 30), t1 = end + 45;
   const X = (t) => 8 + (t - t0) / (t1 - t0) * (W - 16), ax = X(arr), fx = X(end), lx = X(lunch + br / 2), nx = X(Math.min(Math.max(now, t0), t1));
-  const to = Math.min(Math.max(nx, ax), fx), sc = [], flip = nx + 140 > W;
-  for (let x = ax + 3; x < to - 3; x += 7) sc.push([x + j(1), by - 4 + j(1)], [Math.min(x + 6, to) + j(1), by - 17 + j(1.4)]);
+  const to = Math.min(Math.max(nx, ax), fx), flip = nx + 140 > W;
+  const colour = (a, b) => { const q = []; for (let x = a + 3; x < b - 3; x += 7) q.push([x + j(1), by - 4 + j(1)], [Math.min(x + 6, b) + j(1), by - 17 + j(1.4)]); return poly(q); };
+  const sc = colour(ax, Math.min(to, X(lunch))) + colour(X(lunch + br), to);
   /* the sun's path: a parabola from sunrise to sunset, faint, cut where the line ends */
   const lift = (t) => { const u = (t - sun.rise) / (sun.set - sun.rise); return 4 * u * (1 - u); }, day = sun.up === null;
   const isDay = day ? [0, 1440].some((k) => now >= sun.rise + k && now < sun.set + k) : sun.up, nowDay = day && now >= sun.set ? now - 1440 : now;   /* past midnight, a shift sees the next day's sun */
   const path = !day ? '' : [0, 1440].map((k) => { const p = []; for (let t = Math.max(sun.rise + k, t0); t <= Math.min(sun.set + k, t1); t += 10) p.push([X(t), by - 68 * lift(t - k)]); return poly(p); }).join('');
   const sunIcon = (x, y, q = 1) => `<g transform="translate(${f(x)} ${f(y)}) scale(${q})"><circle r="15" fill="var(--paper)" opacity=".85"/><circle r="7.5" fill="var(--sunfill)" stroke="var(--sun)" stroke-width="2.4"/>${pen('M0 -11.5V-15M0 11.5V15M-11.5 0H-15M11.5 0H15M-8.2 -8.2L-10.6 -10.6M8.2 8.2L10.6 10.6M8.2 -8.2L10.6 -10.6M-8.2 8.2L-10.6 10.6', 2.2, 'var(--sun)')}</g>`;
   $('draw').setAttribute('viewBox', `0 0 ${W} 134`);
-  $('draw').setAttribute('aria-label', `Ligne de la journée : arrivée ${hm(arr)}, pause ${hm(lunch)}, départ ${out}${day ? `, soleil de ${hm(sun.rise)} à ${hm(sun.set)}` : ''}`);
-  $('draw').innerHTML = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${pen(path, 2, 'var(--sun)', 'opacity=".55" stroke-dasharray="7 6"')}${pen(poly(sc), 3, 'var(--worked)', 'opacity=".8"')}
-    <g transform="translate(${f(lx)} ${by})"><path d="M-19 -32H19V-1H-19Z" fill="var(--paper)"/>${pen('M-15 -15Q-12 -3 -5 -2H5Q12 -3 15 -15Z', 2.3, 'var(--ink)', 'fill="var(--paper)"')}${pen('M6 -16L15 -26M-6 -19q-3 -3 0 -6t0 -6M1 -19q-3 -3 0 -6t0 -6', 1.8, 'var(--pencil)')}</g>
+  $('draw').setAttribute('aria-label', w('line', hm(arr), p.back === null ? hm(lunch) : w('to', hm(lunch), hm(p.back)), out) + (day ? w('lineSun', hm(sun.rise), hm(sun.set)) : ''));
+  $('draw').innerHTML = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${pen(path, 2, 'var(--sun)', 'opacity=".55" stroke-dasharray="7 6"')}${pen(sc, 3, 'var(--worked)', 'opacity=".8"')}
+    ${br > 0 ? `<g transform="translate(${f(lx)} ${by})"><path d="M-19 -32H19V-1H-19Z" fill="var(--paper)"/>${pen('M-15 -15Q-12 -3 -5 -2H5Q12 -3 15 -15Z', 2.3, 'var(--ink)', 'fill="var(--paper)"')}${pen('M6 -16L15 -26M-6 -19q-3 -3 0 -6t0 -6M1 -19q-3 -3 0 -6t0 -6', 1.8, 'var(--pencil)')}</g>` : ''}
     ${free ? '' : pen(line(to, by, fx, by, 0), 3, 'var(--ink)', 'stroke-dasharray="1 8"')}${before ? '' : pen(line(ax, by, to, by), 3.2)}
     ${pen(`M${f(fx)} ${by}V${by - 48}`, 2.6)}${pen(`M${f(fx)} ${by - 48}l24 8l-24 9z`, 2.6, 'var(--go)', `fill="${free ? 'var(--go)' : 'var(--paper)'}"`)}
     ${pen(line(nx, 20, nx, by, .6), 2, 'var(--ink)', 'stroke-dasharray="7 6"')}${day && isDay && now >= t0 && now <= t1 ? sunIcon(nx, by - 68 * lift(nowDay)) : ''}</g>
-    <g fill="var(--pencil)" text-anchor="middle">${none || fx - ax < 50 ? '' : `<text x="${f(ax)}" y="128">${hm(arr)}</text>`}${lx - ax < 50 || fx - lx < 50 ? '' : `<text x="${f(lx)}" y="128">${hm(lunch)}</text>`}
+    <g fill="var(--pencil)" text-anchor="middle">${none || fx - ax < 50 ? '' : `<text x="${f(ax)}" y="128">${hm(arr)}</text>`}${br === 0 || lx - ax < 50 || fx - lx < 50 ? '' : `<text x="${f(lx)}" y="128">${hm(lunch)}${p.back === null || lx - ax < 85 || fx - lx < 85 ? '' : ' – ' + hm(p.back)}</text>`}
     <text x="${f(fx)}" y="128" style="fill:var(--go);font-weight:800;font-size:17px">${hm(end)}</text>
-    <text x="${f(flip ? Math.min(nx + 20, W) : nx - 4)}" y="13" text-anchor="${flip ? 'end' : 'start'}" style="fill:var(--ink);font-weight:700">maintenant ${hm(now)}</text></g>`;
+    <text x="${f(flip ? Math.min(nx + 20, W) : nx - 4)}" y="13" text-anchor="${flip ? 'end' : 'start'}" style="fill:var(--ink);font-weight:700">${w('now', hm(now))}</text></g>`;
 
   /* the door: shut, ajar in the last hour, open when you can go */
   const ang = (before ? 0 : free ? 122 : soon ? 12 + (60 - left) / 60 * 30 : 0) * Math.PI / 180;
@@ -177,7 +237,7 @@ function draw() {
   const u = day && isDay ? (nowDay - sun.rise) / (sun.set - sun.rise) : .5, sx = 230 + 48 * u, sy = 118 - 46 * 4 * u * (1 - u);
   const moon = (x, y, q) => `<path d="M4 -10A10.5 10.5 0 1 0 10 4A8.5 8.5 0 0 1 4 -10Z" transform="translate(${x} ${y}) scale(${q})" fill="#fdf3cf"/>`;
   const stars = (list) => list.map(([x, y]) => pen(`M${x} ${y}h.01`, 3.4, '#fdf3cf')).join('');
-  const next = !day ? '' : now < sun.rise ? 'lever ' + hm(sun.rise) : now < sun.set ? 'coucher ' + hm(sun.set) : now < sun.rise + 1440 ? 'lever ' + hm(sun.rise) : 'coucher ' + hm(sun.set);
+  const next = !day ? '' : now < sun.rise ? w('rise', hm(sun.rise)) : now < sun.set ? w('set', hm(sun.set)) : now < sun.rise + 1440 ? w('rise', hm(sun.rise)) : w('set', hm(sun.set));
   const window_ = `<clipPath id="pane"><path d="M218 50H290V124H218Z"/></clipPath><g clip-path="url(#pane)"><path d="M218 50H290V124H218Z" fill="${sky}"/>
     ${isDay ? `<circle cx="${f(sx)}" cy="${f(sy)}" r="8" fill="var(--sunfill)" stroke="var(--sun)" stroke-width="2.4"/>` : moon(272, 72, .9) + stars([[230, 64], [244, 84], [232, 102], [262, 98], [282, 96]])}
     <path d="M214 116Q236 104 256 114T294 108V128H214Z" fill="${isDay ? '#8fcaa5' : '#1d5a3f'}"/></g>
@@ -190,14 +250,17 @@ function draw() {
     ${pen('M95 226V48H195V226', 4)}${pen(P([[0, 0], [1, 0], [1, 1], [0, 1]]) + 'Z', 4, 'var(--ink)', paper)}${pen(P([[.16, .58], [.84, .58], [.84, .92], [.16, .92]]) + 'Z', 2.4, 'var(--pencil)')}${pen(P([[.88, .52], [.88, .525]]), 7)}
     <g class="eyes">${pen(eyes, rest || free ? 3.2 : knock ? 13 : 9)}</g>${pen(mouth, 3.2)}
     <g transform="translate(22 45) scale(1 .8)">${pen('M222 226L218 204H246L242 226Z', 3.2, 'var(--ink)', paper)}${pen('M232 203Q231 180 233 160M232 190Q216 188 213 172Q229 172 232 190M232 180Q249 178 252 161Q236 162 232 180M233 166Q222 158 227 143Q238 151 233 166', 2.8, 'var(--ink)', paper)}</g>
-    ${window_}${pen('M24 227Q90 225 150 227T296 226', 3.4)}</g><text x="254" y="40" text-anchor="middle" style="font-size:14px;font-weight:600" fill="var(--pencil)">${next}</text><text x="145" y="24" text-anchor="middle" fill="${free ? '#fff' : 'var(--pencil)'}">sortie</text>`;
-  $('label').textContent = before ? 'Touchez la porte en arrivant' : free ? 'À demain\u00a0!' : dur(worked) + ' sur ' + dur(work);
+    ${window_}${pen('M24 227Q90 225 150 227T296 226', 3.4)}</g><text x="254" y="40" text-anchor="middle" style="font-size:14px;font-weight:600" fill="var(--pencil)">${next}</text><text x="145" y="24" text-anchor="middle" fill="${free ? '#fff' : 'var(--pencil)'}">${w('exit')}</text>`;
+  $('label').textContent = before ? w('lBefore') : free ? w('lFree') : w('lWork', dur(worked), dur(work)) + (p.back !== null && p.back - S.out < S.min && now >= p.back ? w('lShort', dur(S.min)) : '');
 
-  $('pause').textContent = 'pause ' + dur(br);
-  $('pause').setAttribute('aria-label', 'Pause ' + dur(br) + ', changer');
-  for (const [id, v] of [['arr', none ? '' : hm(arr)], ['lu', hm(S.lu)], ['wh', Math.floor(work / 60)], ['wm', work % 60], ['bm', br]]) if (document.activeElement !== $(id)) $(id).value = v;
-  $('city').innerHTML = (S.pos ? '<option value="pos" selected>ma position</option>' : '') + Object.keys(CITIES).map((c) => `<option${!S.pos && c === S.city ? ' selected' : ''}>${c}</option>`).join('');
-  $('br').innerHTML = LIST.map((m) => `<button type="button" data-br="${m}" aria-pressed="${m === br}">${dur(m)}</button>`).join('');
+  /* one button for what comes next, and the three times to type or correct */
+  const step = before ? 'arrive' : free ? '' : S.out === null || now < S.out ? (p.noBreak ? 'noBreak' : 'leave') : p.noReturn ? 'noReturn' : eating ? 'return' : '';
+  $('next').textContent = step && w(step); $('next').hidden = !step; $('undo').hidden = !undo;
+  $('out').disabled = none; $('back').disabled = none || S.out === null;
+  for (const [id, v] of [['arr', none ? '' : hm(arr)], ['out', none || S.out === null ? '' : hm(S.out)], ['back', p.back === null ? '' : hm(p.back)], ['lu', hm(S.lu)], ['wh', Math.floor(work / 60) + ':' + p2(work % 60)], ['bm', S.br], ['mb', S.min]]) if (entered || document.activeElement !== $(id)) $(id).value = v;
+  $('city').innerHTML = (S.pos ? '<option value="pos" selected>' + w('here') + '</option>' : '') + Object.keys(CITIES).map((c) => `<option value="${c}"${!S.pos && c === S.city ? ' selected' : ''}>${S.lang === 'en' && TOWNS[c] || c}</option>`).join('');
+  for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.lang === S.lang);
+  for (const b of $('br').children) { b.hidden = b.dataset.br < S.min; b.setAttribute('aria-pressed', Number(b.dataset.br) === S.br); }
 }
 /* The door turns to its new angle instead of jumping there. */
 const still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -211,26 +274,77 @@ function swing(ang) {
   turn = requestAnimationFrame(step);
 }
 const set = (o) => { Object.assign(S, o); clock(); save(); draw(); };
-const arrive = (t) => set({ arr: t, day: S.now >= 1440 ? S.day : dayKey(0) });
-const num = (id, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number($(id).value) || 0)));
+/* The day's times. A tap can be undone for 15 seconds. */
+const times = (o, tapped) => {
+  clearTimeout(forget); undo = null; $('oops').textContent = '';
+  if (tapped) { undo = { arr: S.arr, out: S.out, back: S.back, day: S.day }; forget = setTimeout(() => { undo = null; draw(); }, 15000); }
+  set(o);
+};
+const arrive = (t, tapped) => {
+  const keep = S.arr !== null && S.out !== null && S.out >= t;
+  times({ arr: t, day: S.now >= 1440 ? S.day : dayKey(0), ...(keep ? {} : { out: null, back: null }) }, tapped);
+};
+/* A typed time after the given one. It may fall after midnight, but within 16 hours. */
+const after = (v, from) => { const t = mins(v), u = [t, t + 1440].find((x) => x >= from); return u !== undefined && u - from <= 960 ? u : null; };
+const wrong = (id, text) => { $(id).blur(); draw(); $('oops').textContent = text; };
+$('next').addEventListener('click', () => {
+  clock();
+  const { now, out } = S, p = plan(now);
+  if (p.none || now < p.arr) arrive(now, true);
+  else if (out === null || now < out) times(p.noBreak ? { out: p.usual, back: p.usual + S.br } : { out: now, back: null }, true);
+  else if (p.noReturn) times({ back: out + S.br }, true);
+  else if (p.eating) times({ back: now }, true);
+});
+$('undo').addEventListener('click', () => times(undo));
+$('out').addEventListener('change', (e) => {
+  if (!e.target.value) return times({ out: null, back: null });
+  const t = after(e.target.value, S.arr);
+  if (t === null) return wrong('out', w('badOut'));
+  times({ out: t, back: S.back !== null && S.back >= t ? S.back : null });
+});
+$('back').addEventListener('change', (e) => {
+  if (!e.target.value) return times({ back: null });
+  const t = after(e.target.value, S.out);
+  if (t === null) return wrong('back', w('badBack'));
+  times({ back: t });
+});
+/* The settings take 8.4, 8,4, 8:24 or 8h24. A whole number is hours, or minutes in the fields marked "min".
+   Gives minutes, or null when it makes no sense or is out of range. */
+const span = (v, lo, hi, whole = 60) => {
+  v = v.toLowerCase().replace(/\s|min$/g, '');
+  const c = /^(\d{1,2})[:h]([0-5]?\d)?$/.exec(v), d = /^(\d*[.,]\d+|\d+)(h?)$/.exec(v);
+  const m = c ? c[1] * 60 + Number(c[2] || 0) : d ? Math.round(d[1].replace(',', '.') * (/[.,]/.test(d[1]) || d[2] ? 60 : whole)) : -1;
+  return m >= lo && m <= hi ? m : null;
+};
+let refused = 0;   /* when an entry was last turned down */
+const field = (id, lo, hi, whole, use) => $(id).addEventListener('change', (e) => {
+  const m = span(e.target.value, lo, hi, whole);
+  $('bad').textContent = m === null ? w('bad') : ''; refused = m === null ? performance.now() : 0;
+  entered = true; if (m === null) draw(); else set(use(m)); entered = false;
+});
 
 $('door').addEventListener('click', () => {
   clock();
-  if (S.arr === null || S.now < S.arr) return arrive(S.now);
+  if (S.arr === null || S.now < S.arr) return arrive(S.now, true);
   knock = true; draw(); clearTimeout(timer); timer = setTimeout(() => { knock = false; draw(); }, 700);
 });
-$('arr').addEventListener('change', (e) => e.target.value ? arrive(mins(e.target.value)) : set({ arr: null }));
-$('lu').addEventListener('change', (e) => e.target.value && set({ lu: mins(e.target.value) }));
-for (const id of ['wh', 'wm']) $(id).addEventListener('change', () => set({ work: Math.max(1, num('wh', 0, 12) * 60 + num('wm', 0, 59)) }));
-$('bm').addEventListener('change', () => { set({ br: num('bm', 30, 240) }); $('bm').value = S.br; });
+$('arr').addEventListener('change', (e) => e.target.value ? arrive(mins(e.target.value)) : times({ arr: null, out: null, back: null }));
+field('wh', 1, 779, 60, (work) => ({ work }));
+field('lu', 0, 1439, 60, (lu) => ({ lu }));
+field('bm', 0, 240, 1, (m) => ({ br: Math.max(m, S.min) }));
+field('mb', 0, 120, 1, (min) => ({ min, br: Math.max(S.br, min) }));
+/* Closing right after a wrong entry keeps the settings open once, so the message is seen. */
+$('sheet').firstElementChild.addEventListener('submit', (e) => { if (refused && performance.now() - refused < 600) e.preventDefault(); refused = 0; });
+$('sheet').addEventListener('close', () => { $('bad').textContent = ''; });
+$('lang').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { $('where').textContent = $('oops').textContent = ''; set({ lang: b.dataset.lang }); } });
+$('br').innerHTML = LIST.map((m) => `<button type="button" data-br="${m}">${dur(m)}</button>`).join('');
 $('br').addEventListener('click', (e) => { const b = e.target.closest('[data-br]'); if (b) set({ br: Number(b.dataset.br) }); });
-$('pause').addEventListener('click', () => set({ br: LIST.find((m) => m > S.br) || LIST[0] }));
 $('city').addEventListener('change', (e) => { $('where').textContent = ''; if (e.target.value !== 'pos') set({ city: e.target.value, pos: null }); });
 $('locate').addEventListener('click', () => {
-  const no = () => { $('where').textContent = 'Position indisponible. Choisissez une ville.'; };
+  const no = () => { $('where').textContent = w('lost'); };
   if (!navigator.geolocation) return no();
-  $('where').textContent = 'Recherche…';
-  navigator.geolocation.getCurrentPosition((p) => { set({ pos: { lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) } }); $('where').textContent = 'Position gardée dans ce navigateur.'; }, no, { maximumAge: 36e5, timeout: 15000 });
+  $('where').textContent = w('seek');
+  navigator.geolocation.getCurrentPosition((p) => { set({ pos: { lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) } }); $('where').textContent = w('found'); }, no, { maximumAge: 36e5, timeout: 15000 });
 });
 $('openSet').addEventListener('click', () => $('sheet').showModal());
 $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) $('sheet').close(); });
