@@ -4,10 +4,12 @@ A simple page that says if you can get off work yet. In French.
 
 Open it: https://djguiaume.github.io/CanILeaveNow/
 
-- Tap the door when you arrive. You can also type the time.
+- One button follows your day: "J'arrive", "Je pars manger", "Je suis de retour". Each tap notes the time, and can be undone for 15 seconds. Tapping the door also works when you arrive.
+- Forgot to tap? Type or correct the three times under the button. Emptying one removes it.
 - The page follows the clock and answers: not yet, almost, or yes. The line shows your arrival, your break, now and the time you can leave.
 - The door opens a little in the last hour, and wide when your day is complete.
-- Work time and break are in the settings. A break counts for 30 minutes at least, and is always added to the day.
+- The departure time uses your real break, which counts for 30 minutes at least. A break that runs long pushes the departure back.
+- Work time and your usual break are in the settings. The usual break is used until you enter the real one.
 - The sun follows its arc over the line, from sunrise to sunset, and the window shows what it looks like outside. Choose a city in the settings, or use your position.
 - It works offline after the first visit. Nothing is loaded from another site, and sunrise and sunset are worked out in the page.
 - Your times and your place stay in your browser. There is no account and no server.
