@@ -1,470 +1,200 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculateur d'Heure de Départ</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Icons+Round&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --md-sys-color-primary: #0b57d0;
-            --md-sys-color-on-primary: #ffffff;
-            --md-sys-color-primary-container: #d3e3fd;
-            --md-sys-color-on-primary-container: #041e49;
-            --md-sys-color-surface: #f8fafd;
-            --md-sys-color-surface-container: #ffffff;
-            --md-sys-color-outline: #747775;
-            --md-sys-color-outline-variant: #c4c7c5;
-            --md-sys-color-on-surface: #1f1f1f;
-            --md-sys-color-on-surface-variant: #444746;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Roboto', sans-serif;
-        }
-
-        body {
-            background-color: var(--md-sys-color-surface);
-            color: var(--md-sys-color-on-surface);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .card {
-            background-color: var(--md-sys-color-surface-container);
-            border-radius: 28px;
-            padding: 32px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05),
-            0 1px 3px rgba(0,0,0,0.08);
-        }
-
-        .header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 28px;
-        }
-
-        .header-icon {
-            background-color: var(--md-sys-color-primary-container);
-            color: var(--md-sys-color-on-primary-container);
-            padding: 12px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .material-icons-round {
-            font-family: 'Material Icons Round';
-            font-weight: normal;
-            font-style: normal;
-            font-size: 24px;
-            line-height: 1;
-            letter-spacing: normal;
-            text-transform: none;
-            display: inline-block;
-            white-space: nowrap;
-            direction: ltr;
-            -webkit-font-feature-settings: 'liga';
-            -webkit-font-smoothing: antialiased;
-        }
-
-        h1 {
-            font-size: 22px;
-            font-weight: 500;
-        }
-
-        .input-group {
-            position: relative;
-            margin-bottom: 24px;
-        }
-
-        .input-group label {
-            position: absolute;
-            top: -9px;
-            left: 14px;
-            background-color: white;
-            padding: 0 6px;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--md-sys-color-primary);
-            z-index: 1;
-        }
-
-        .input-wrapper {
-            display: flex;
-            align-items: center;
-            border: 1.5px solid var(--md-sys-color-outline);
-            border-radius: 12px;
-            padding: 12px 16px;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        .input-wrapper:focus-within {
-            border-color: var(--md-sys-color-primary);
-            box-shadow: 0 0 0 1px var(--md-sys-color-primary);
-        }
-
-        .input-wrapper .material-icons-round {
-            color: var(--md-sys-color-on-surface-variant);
-            margin-right: 12px;
-            font-size: 20px;
-        }
-
-        input {
-            border: none;
-            outline: none;
-            font-size: 16px;
-            color: var(--md-sys-color-on-surface);
-            width: 100%;
-            min-width: 0;
-            background: transparent;
-        }
-
-        .suffix {
-            color: var(--md-sys-color-on-surface-variant);
-            font-size: 14px;
-            margin-left: 8px;
-            white-space: nowrap;
-        }
-
-        .chips-container {
-            display: flex;
-            gap: 8px;
-            margin-top: -14px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
-
-        .chip {
-            background-color: transparent;
-            border: 1px solid var(--md-sys-color-outline-variant);
-            border-radius: 8px;
-            padding: 6px 12px;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--md-sys-color-on-surface-variant);
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .chip:hover {
-            background-color: rgba(11,87,208,0.08);
-            border-color: var(--md-sys-color-primary);
-            color: var(--md-sys-color-primary);
-        }
-
-        .chip.active {
-            background-color: var(--md-sys-color-primary-container);
-            border-color: var(--md-sys-color-primary-container);
-            color: var(--md-sys-color-on-primary-container);
-        }
-
-        .chip:focus-visible {
-            outline: 2px solid var(--md-sys-color-primary);
-            outline-offset: 2px;
-        }
-
-        .result-card {
-            background-color: var(--md-sys-color-primary-container);
-            color: var(--md-sys-color-on-primary-container);
-            border-radius: 20px;
-            padding: 24px;
-            text-align: center;
-            margin-top: 8px;
-        }
-
-        .result-label {
-            font-size: 14px;
-            font-weight: 500;
-            opacity: 0.85;
-            margin-bottom: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .result-time {
-            font-size: 48px;
-            font-weight: 700;
-            letter-spacing: -1px;
-            margin: 4px 0;
-        }
-
-        .result-details {
-            font-size: 13px;
-            opacity: 0.9;
-            margin-top: 8px;
-        }
-
-        .warning-badge {
-            display: none;
-            background-color: #ffdad6;
-            color: #410002;
-            font-size: 12px;
-            padding: 4px 10px;
-            border-radius: 12px;
-            margin-top: 10px;
-            font-weight: 500;
-        }
-
-        @media (max-width: 400px) {
-            .card {
-                padding: 24px 18px;
-            }
-
-            h1 {
-                font-size: 20px;
-            }
-
-            .result-time {
-                font-size: 42px;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puis-je partir ?</title>
+<meta name="description" content="Puis-je partir ? L'heure à laquelle votre journée de travail est complète, et une porte qui s'ouvre quand vous pouvez y aller.">
+<meta name="version" content="0.2.0">
+<meta name="theme-color" content="#fcfcfa">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 28V4h15v24' fill='%238fcaa5' stroke='%231c1c1e' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M9 28V4L3 1v30z' fill='%23fcfcfa' stroke='%231c1c1e' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="ShantellSans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Shantell Sans";font-weight:400 800;font-display:swap;src:url(ShantellSans.woff2) format("woff2")}
+:root{color-scheme:light;--paper:#fcfcfa;--ink:#1c1c1e;--pencil:#62626a;--worked:#3d6fb6;--go:#0b7a43}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.35 "Shantell Sans","Comic Neue",cursive;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
+main{min-height:100svh;max-width:1180px;margin:auto;padding:calc(6px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.link{font-weight:600;min-height:48px;text-decoration:underline wavy 1.5px;text-underline-offset:5px}
+h1{margin:0;font-weight:800;font-size:clamp(40px,12vw,72px);line-height:1.08}
+.go h1{color:var(--go)}
+#sub{margin:6px 0 0;font-size:clamp(17px,4.7vw,20px)}
+#line{position:relative;margin-top:14px;height:118px}
+#line svg{display:block;width:100%;height:100%;overflow:visible}
+#line text{font:600 15px "Shantell Sans",cursive}
+#door{place-self:center;display:grid;justify-items:center;gap:6px;font-weight:700;font-size:19px}
+#door svg{height:clamp(150px,36svh,380px);overflow:visible}
+#door text{font:800 16px "Shantell Sans",cursive}
+.eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.field{height:48px;border:2.5px solid var(--ink);border-radius:10px 12px 9px 13px;background:none;padding:0 8px}
+input[type=time]{width:114px;font-size:17px}input[type=number]{width:58px}
+input::-webkit-calendar-picker-indicator{display:none}
+.set{justify-content:center;gap:16px}.link,.br button,.hm{white-space:nowrap}.set label{display:flex;align-items:center;gap:8px;font-weight:600}
+dialog{border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:20px 18px;width:min(400px,100vw - 24px);border-radius:22px 18px 20px 16px;margin:auto}
+dialog::backdrop{background:rgb(28 28 30/.5)}
+dialog form{display:grid;gap:14px}
+h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
+.br{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.br button{min-height:48px;border:2.5px solid transparent;border-radius:12px 10px 13px 9px;font-weight:600;font-size:17px}
+.br [aria-pressed=true]{border-color:var(--ink);font-weight:800}
+.note{margin:4px 0 0;font-size:16px;color:var(--pencil)}
+.ok{justify-self:end;background:var(--ink);color:var(--paper);min-height:50px;padding:0 26px;border-radius:14px 12px 15px 11px;font-weight:800}
+@media(max-width:699px){dialog{margin:auto auto 12px}}
+@media(prefers-reduced-motion:reduce){.eyes{animation:none}}
+</style>
 </head>
-
 <body>
-
-<div class="card">
-
-    <div class="header">
-        <div class="header-icon">
-            <span class="material-icons-round">schedule</span>
-        </div>
-        <h1>Heure de départ</h1>
-    </div>
-
-    <!-- Heure d'arrivée -->
-    <div class="input-group">
-        <label for="arrival">Heure d'arrivée</label>
-        <div class="input-wrapper">
-            <span class="material-icons-round">login</span>
-            <input type="time" id="arrival" value="07:05">
-        </div>
-    </div>
-
-    <!-- Durée de travail -->
-    <div class="input-group">
-        <label for="workHours">
-            Temps de travail (en heures décimales)
-        </label>
-        <div class="input-wrapper">
-            <span class="material-icons-round">work_outline</span>
-            <input
-                    type="number"
-                    id="workHours"
-                    value="8.4"
-                    step="0.1"
-                    min="0"
-                    max="24"
-            >
-            <span class="suffix" id="workFormatted">(8h24)</span>
-        </div>
-    </div>
-
-    <!-- Pause de midi -->
-    <div class="input-group">
-        <label for="breakMinutes">
-            Pause de midi (min. 30 min)
-        </label>
-        <div class="input-wrapper">
-            <span class="material-icons-round">restaurant</span>
-            <input
-                    type="number"
-                    id="breakMinutes"
-                    value="30"
-                    step="5"
-                    min="0"
-            >
-            <span class="suffix">minutes</span>
-        </div>
-    </div>
-
-    <!-- Raccourcis pause -->
-    <div class="chips-container">
-        <button type="button" class="chip active" data-minutes="30">
-            30 min
-        </button>
-        <button type="button" class="chip" data-minutes="45">
-            45 min
-        </button>
-        <button type="button" class="chip" data-minutes="60">
-            1h00
-        </button>
-        <button type="button" class="chip" data-minutes="90">
-            1h30
-        </button>
-    </div>
-
-    <!-- Résultat -->
-    <div class="result-card" aria-live="polite">
-
-        <div class="result-label">
-            Départ prévu à
-        </div>
-
-        <div class="result-time" id="departureTime">
-            15:59
-        </div>
-
-        <div class="result-details" id="summaryText">
-            Travail : 8h24 • Pause : 30m
-        </div>
-
-        <div class="warning-badge" id="minBreakWarning">
-            Pause minimale de 30 minutes appliquée
-        </div>
-
-    </div>
-
-</div>
-
+<main id="app">
+  <div class="row"><b>Puis-je partir ?</b><button class="link" id="openSet" type="button">réglages</button></div>
+  <div><h1 id="head" aria-live="polite"></h1><p id="sub"></p></div>
+  <div id="line"><svg id="draw" role="img"></svg></div>
+  <button type="button" id="door"><svg id="leaf" viewBox="20 0 240 246" aria-hidden="true"></svg><span id="label"></span></button>
+  <div class="row set"><label>arrivée <input class="field" type="time" id="arr"></label><button class="link" id="pause" type="button"></button></div>
+</main>
+<dialog id="sheet" aria-labelledby="st"><form method="dialog">
+  <h2 id="st">Réglages</h2>
+  <div class="row"><span>Travail</span><span class="hm"><input class="field" type="number" id="wh" min="0" max="12" inputmode="numeric" aria-label="Heures"> h <input class="field" type="number" id="wm" min="0" max="59" inputmode="numeric" aria-label="Minutes"></span></div>
+  <div class="row"><label for="lu">Pause vers</label><input class="field" type="time" id="lu"></div>
+  <div><div class="row"><label for="bm">Durée de la pause</label><span class="hm"><input class="field" type="number" id="bm" min="30" max="240" inputmode="numeric"> min</span></div>
+  <div class="br" id="br"></div><p class="note">30 min au minimum.</p></div>
+  <button class="ok">Fermer</button>
+</form></dialog>
 <script>
-    const arrivalInput = document.getElementById('arrival');
-    const workHoursInput = document.getElementById('workHours');
-    const breakMinutesInput = document.getElementById('breakMinutes');
+{
+const $ = (id) => document.getElementById(id);
+/* Times are minutes since midnight of the day you arrived, so a shift that ends after midnight goes past 1440.
+   Everything is kept in this browser only: the settings, and today's arrival with its date. */
+const KEY = 'canileavenow';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const ok = (v, lo, hi, otherwise) => Number.isInteger(v) && v >= lo && v <= hi ? v : otherwise;
+const S = { work: ok(store.work, 1, 779, 504), br: ok(store.br, 30, 240, 30), lu: ok(store.lu, 0, 1439, 720), arr: ok(store.arr, 0, 1439, null), day: store.day || '', now: 0 };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ work: S.work, br: S.br, lu: S.lu, arr: S.arr, day: S.day })); } catch (e) {} };
+const dayKey = (back) => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+/* Reads the clock. Yesterday's arrival still counts for a shift that runs past midnight, until 3 hours after its end. */
+function clock() {
+  const d = new Date(), t = d.getHours() * 60 + d.getMinutes(), end = S.arr + S.work + S.br;
+  S.now = t;
+  if (S.arr === null || S.day === dayKey(0)) return;
+  if (S.day === dayKey(1) && end > 1440 && t + 1440 < end + 180) S.now = t + 1440;
+  else S.arr = null;
+}
+const LIST = [30, 45, 60, 90];
+let knock = false, timer, shown = 0, turn = 0;   /* shown: the door's angle on screen */
+const p2 = (n) => String(n).padStart(2, '0');
+const hm = (t) => p2(Math.floor(t / 60) % 24) + ':' + p2(t % 60);
+const dur = (m) => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + p2(m % 60) : '');
+const mins = (v) => { const [a, b] = v.split(':').map(Number); return a * 60 + b; };
 
-    const departureTimeEl = document.getElementById('departureTime');
-    const workFormattedEl = document.getElementById('workFormatted');
-    const summaryTextEl = document.getElementById('summaryText');
-    const minBreakWarningEl = document.getElementById('minBreakWarning');
+/* marker strokes, with the seeded wobble of coffeeTime */
+let seed = 7;
+const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const j = (a) => (rnd() - .5) * 2 * a, f = (n) => n.toFixed(1);
+const poly = (p) => p.length > 1 ? 'M' + p.map((q) => f(q[0]) + ' ' + f(q[1])).join('L') : '';
+const line = (x1, y1, x2, y2, a = 1) => { const n = Math.max(2, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 45)); return poly(Array.from({ length: n + 1 }, (_, i) => [x1 + (x2 - x1) * i / n + (i && i < n ? j(a) : 0), y1 + (y2 - y1) * i / n + (i && i < n ? j(a) : 0)])); };
+const pen = (d, w = 3, c = 'var(--ink)', more = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" ${more}/>`;
 
-    const chips = document.querySelectorAll('.chip');
+function draw() {
+  seed = 7;
+  const { now, work, br } = S, none = S.arr === null, arr = none ? now : S.arr, end = arr + work + br, left = end - now;
+  const lunch = arr <= S.lu && S.lu < arr + work ? S.lu : arr + Math.round(work / 2);
+  const inDay = Math.min(Math.max(now, arr), end), worked = inDay - arr - Math.min(Math.max(inDay - lunch, 0), br);
+  const before = none || now < arr, free = !before && left <= 0, eating = now >= lunch && now < lunch + br && !free, soon = left <= 60;
+  const out = hm(end) + (end >= 1440 && now < 1440 ? ' demain' : '');
+  const [head, sub] = before ? ['Bonjour\u00a0!', (none ? 'En arrivant maintenant, départ à ' : 'Départ à ') + out + '.']
+    : free ? ['Oui, allez-y\u00a0!', left > -5 ? 'Journée complète. Bonne soirée.' : 'Journée finie à ' + out + '. Bonne soirée.']
+    : eating ? ['Bon appétit', 'Reprise à ' + hm(lunch + br) + ', départ à ' + out + '.']
+    : soon ? ['Presque\u00a0!', 'Encore ' + dur(left) + '. Départ à ' + out + '.']
+    : ['Pas encore', 'Départ à ' + out + ', dans ' + dur(left) + '.'];
+  if ($('head').textContent !== head) $('head').textContent = head; $('sub').textContent = sub; $('app').className = free ? 'go' : '';
+  document.title = none ? 'Puis-je partir ?' : free ? 'Oui, allez-y !' : hm(end) + ' · Puis-je partir ?';
 
-    // Convertit des minutes en heures et minutes
-    function formatMinutesToHM(totalMins) {
-        const h = Math.floor(totalMins / 60);
-        const m = totalMins % 60;
+  /* the day: one straight line from arrival to departure, coloured in as you go */
+  const W = $('line').clientWidth, by = 86, t0 = Math.max(0, arr - 30), t1 = end + 45;
+  const X = (t) => 8 + (t - t0) / (t1 - t0) * (W - 16), ax = X(arr), fx = X(end), lx = X(lunch + br / 2), nx = X(Math.min(Math.max(now, t0), t1));
+  const to = Math.min(Math.max(nx, ax), fx), sc = [], flip = nx + 140 > W;
+  for (let x = ax + 3; x < to - 3; x += 7) sc.push([x + j(1), by - 4 + j(1)], [Math.min(x + 6, to) + j(1), by - 17 + j(1.4)]);
+  $('draw').setAttribute('viewBox', `0 0 ${W} 118`);
+  $('draw').setAttribute('aria-label', `Ligne de la journée : arrivée ${hm(arr)}, pause ${hm(lunch)}, départ ${out}`);
+  $('draw').innerHTML = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${pen(poly(sc), 3, 'var(--worked)', 'opacity=".8"')}
+    <g transform="translate(${f(lx)} ${by})"><path d="M-19 -32H19V-1H-19Z" fill="var(--paper)"/>${pen('M-15 -15Q-12 -3 -5 -2H5Q12 -3 15 -15Z', 2.3, 'var(--ink)', 'fill="var(--paper)"')}${pen('M6 -16L15 -26M-6 -19q-3 -3 0 -6t0 -6M1 -19q-3 -3 0 -6t0 -6', 1.8, 'var(--pencil)')}</g>
+    ${free ? '' : pen(line(to, by, fx, by, 0), 3, 'var(--ink)', 'stroke-dasharray="1 8"')}${before ? '' : pen(line(ax, by, to, by), 3.2)}
+    ${pen(`M${f(fx)} ${by}V${by - 48}`, 2.6)}${pen(`M${f(fx)} ${by - 48}l24 8l-24 9z`, 2.6, 'var(--go)', `fill="${free ? 'var(--go)' : 'var(--paper)'}"`)}
+    ${pen(line(nx, 20, nx, by, .6), 2, 'var(--ink)', 'stroke-dasharray="7 6"')}</g>
+    <g fill="var(--pencil)" text-anchor="middle">${none || fx - ax < 50 ? '' : `<text x="${f(ax)}" y="112">${hm(arr)}</text>`}${lx - ax < 50 || fx - lx < 50 ? '' : `<text x="${f(lx)}" y="112">${hm(lunch)}</text>`}
+    <text x="${f(fx)}" y="112" style="fill:var(--go);font-weight:800;font-size:17px">${hm(end)}</text>
+    <text x="${f(flip ? Math.min(nx + 20, W) : nx - 4)}" y="13" text-anchor="${flip ? 'end' : 'start'}" style="fill:var(--ink);font-weight:700">maintenant ${hm(now)}</text></g>`;
 
-        return `${h}h${m.toString().padStart(2, '0')}`;
-    }
+  /* the door: shut, ajar in the last hour, open when you can go */
+  const ang = (before ? 0 : free ? 122 : soon ? 12 + (60 - left) / 60 * 30 : 0) * Math.PI / 180;
+  swing(ang);
+  const c = Math.cos(shown), k = Math.sin(shown) * 13;
+  const D = (u, v) => f(95 + 100 * u * c) + ' ' + f(48 + 178 * v + (v - .5) * 2 * k * u), P = (a) => 'M' + a.map((q) => D(...q)).join('L');
+  const arc = (a, b, m) => 'M' + D(...a) + 'Q' + D(...m) + ' ' + D(...b), rest = before || eating;
+  const eyes = rest ? arc([.27, .31], [.41, .31], [.34, .34]) + arc([.59, .31], [.73, .31], [.66, .34])
+    : free ? arc([.26, .32], [.42, .32], [.34, .27]) + arc([.58, .32], [.74, .32], [.66, .27])
+    : P([[.34, .3], [.34, .312]]) + P([[.66, .3], [.66, .312]]);
+  const mouth = knock ? P([[.46, .42], [.54, .42]]) : free || eating ? arc([.34, .39], [.66, .39], [.5, .48]) : soon && !before ? arc([.37, .395], [.63, .395], [.5, .445]) : arc([.4, .405], [.6, .405], [.5, .425]);
+  const sign = free ? 'var(--go)' : 'var(--pencil)', G = 'var(--go)', paper = 'fill="var(--paper)"';
+  $('leaf').innerHTML = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="106" y="4" width="78" height="28" rx="6" fill="${free ? G : 'var(--paper)'}" stroke="${sign}" stroke-width="3"/>
+    <path d="M95 226V48H195V226" fill="#dcefe2"/><path d="M97 160Q125 138 150 158T193 150V226H97Z" fill="#8fcaa5"/>${pen('M150 226Q138 190 160 157', 9, 'var(--paper)')}
+    <circle cx="160" cy="92" r="12" ${paper} stroke="${G}" stroke-width="2.6"/>${pen('M160 72V67M160 117V112M140 92H135M180 92H185M146 78L142 74M174 78L178 74', 2.6, G)}
+    ${pen('M95 226V48H195V226', 4)}${pen(P([[0, 0], [1, 0], [1, 1], [0, 1]]) + 'Z', 4, 'var(--ink)', paper)}${pen(P([[.16, .58], [.84, .58], [.84, .92], [.16, .92]]) + 'Z', 2.4, 'var(--pencil)')}${pen(P([[.88, .52], [.88, .525]]), 7)}
+    <g class="eyes">${pen(eyes, rest || free ? 3.2 : knock ? 13 : 9)}</g>${pen(mouth, 3.2)}
+    ${pen('M222 226L218 204H246L242 226Z', 3.2, 'var(--ink)', paper)}${pen('M232 203Q231 180 233 160M232 190Q216 188 213 172Q229 172 232 190M232 180Q249 178 252 161Q236 162 232 180M233 166Q222 158 227 143Q238 151 233 166', 2.8, 'var(--ink)', paper)}
+    ${pen('M34 227Q90 225 140 227T256 226', 3.4)}</g><text x="145" y="24" text-anchor="middle" fill="${free ? '#fff' : 'var(--pencil)'}">sortie</text>`;
+  $('label').textContent = before ? 'Touchez la porte en arrivant' : free ? 'À demain\u00a0!' : dur(worked) + ' sur ' + dur(work);
 
-    // Formate une heure sur 24 heures
-    function formatTime(totalMins) {
-        const normalized = ((totalMins % 1440) + 1440) % 1440;
+  $('pause').textContent = 'pause ' + dur(br);
+  $('pause').setAttribute('aria-label', 'Pause ' + dur(br) + ', changer');
+  for (const [id, v] of [['arr', none ? '' : hm(arr)], ['lu', hm(S.lu)], ['wh', Math.floor(work / 60)], ['wm', work % 60], ['bm', br]]) if (document.activeElement !== $(id)) $(id).value = v;
+  $('br').innerHTML = LIST.map((m) => `<button type="button" data-br="${m}" aria-pressed="${m === br}">${dur(m)}</button>`).join('');
+}
+/* The door turns to its new angle instead of jumping there. */
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+let goal = null, ready = false;
+function swing(ang) {
+  if (ang === goal) return;
+  const from = shown, t = performance.now();
+  goal = ang; cancelAnimationFrame(turn);
+  if (!ready || still.matches) { shown = ang; return; }
+  const step = (n) => { const p = Math.min(1, (n - t) / 900); shown = from + (ang - from) * (1 - (1 - p) ** 3); if (p < 1) turn = requestAnimationFrame(step); draw(); };
+  turn = requestAnimationFrame(step);
+}
+const set = (o) => { Object.assign(S, o); clock(); save(); draw(); };
+const arrive = (t) => set({ arr: t, day: S.now >= 1440 ? S.day : dayKey(0) });
+const num = (id, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number($(id).value) || 0)));
 
-        const h = Math.floor(normalized / 60);
-        const m = normalized % 60;
+$('door').addEventListener('click', () => {
+  clock();
+  if (S.arr === null || S.now < S.arr) return arrive(S.now);
+  knock = true; draw(); clearTimeout(timer); timer = setTimeout(() => { knock = false; draw(); }, 700);
+});
+$('arr').addEventListener('change', (e) => e.target.value ? arrive(mins(e.target.value)) : set({ arr: null }));
+$('lu').addEventListener('change', (e) => e.target.value && set({ lu: mins(e.target.value) }));
+for (const id of ['wh', 'wm']) $(id).addEventListener('change', () => set({ work: Math.max(1, num('wh', 0, 12) * 60 + num('wm', 0, 59)) }));
+$('bm').addEventListener('change', () => { set({ br: num('bm', 30, 240) }); $('bm').value = S.br; });
+$('br').addEventListener('click', (e) => { const b = e.target.closest('[data-br]'); if (b) set({ br: Number(b.dataset.br) }); });
+$('pause').addEventListener('click', () => set({ br: LIST.find((m) => m > S.br) || LIST[0] }));
+$('openSet').addEventListener('click', () => $('sheet').showModal());
+$('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) $('sheet').close(); });
+$('sheet').addEventListener('close', draw);
 
-        return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
-    }
-
-    // Calcul de l'heure de départ
-    function calculate() {
-
-        const arrivalVal = arrivalInput.value;
-        const workVal = workHoursInput.value.trim();
-        const breakVal = breakMinutesInput.value.trim();
-
-        const workHours = Number(workVal);
-        const rawBreak = Number(breakVal);
-
-        // Validation des données
-        if (
-            !/^\d{2}:\d{2}$/.test(arrivalVal) ||
-            workVal === '' ||
-            breakVal === '' ||
-            !Number.isFinite(workHours) ||
-            !Number.isFinite(rawBreak) ||
-            workHours < 0 ||
-            workHours > 24 ||
-            rawBreak < 0 ||
-            !Number.isSafeInteger(rawBreak) ||
-            !workHoursInput.validity.valid ||
-            !breakMinutesInput.validity.valid
-        ) {
-            departureTimeEl.textContent = '--:--';
-            summaryTextEl.textContent = 'Veuillez saisir des valeurs valides';
-            workFormattedEl.textContent = '';
-            minBreakWarningEl.style.display = 'none';
-            updateChips(rawBreak);
-            return;
-        }
-
-        // 1. Heure d'arrivée
-        const [arrH, arrM] = arrivalVal.split(':').map(Number);
-
-        if (arrH > 23 || arrM > 59) {
-            departureTimeEl.textContent = '--:--';
-            summaryTextEl.textContent = 'Heure d’arrivée invalide';
-            return;
-        }
-
-        const arrivalTotalMins = arrH * 60 + arrM;
-
-        // 2. Temps de travail
-        const workTotalMins = Math.round(workHours * 60);
-
-        workFormattedEl.textContent =
-            `(${formatMinutesToHM(workTotalMins)})`;
-
-        // 3. Pause minimale de 30 minutes
-        const effectiveBreak = Math.max(30, rawBreak);
-
-        minBreakWarningEl.style.display =
-            rawBreak < 30 ? 'inline-block' : 'none';
-
-        // 4. Mise à jour des boutons
-        updateChips(rawBreak);
-
-        // 5. Calcul de l'heure de départ
-        const departureTotalMins =
-            arrivalTotalMins + workTotalMins + effectiveBreak;
-
-        departureTimeEl.textContent =
-            formatTime(departureTotalMins);
-
-        // 6. Résumé
-        const breakDisplay =
-            effectiveBreak >= 60
-                ? formatMinutesToHM(effectiveBreak)
-                : `${effectiveBreak}m`;
-
-        summaryTextEl.textContent =
-            `Travail : ${formatMinutesToHM(workTotalMins)} • Pause : ${breakDisplay}`;
-    }
-
-    // Synchronisation des boutons de pause
-    function updateChips(minutes) {
-        chips.forEach(chip => {
-            const chipMinutes = Number(chip.dataset.minutes);
-
-            chip.classList.toggle(
-                'active',
-                chipMinutes === minutes
-            );
-        });
-    }
-
-    // Gestion des boutons de pause
-    chips.forEach(chip => {
-        chip.addEventListener('click', () => {
-            breakMinutesInput.value = chip.dataset.minutes;
-            calculate();
-        });
-    });
-
-    // Calcul automatique
-    arrivalInput.addEventListener('input', calculate);
-    workHoursInput.addEventListener('input', calculate);
-    breakMinutesInput.addEventListener('input', calculate);
-
-    // Calcul initial
-    calculate();
+/* The page follows the clock: it redraws when the minute changes, and at once when you come back to it. */
+const tick = () => { const was = S.now, had = S.arr; clock(); if (S.now !== was || S.arr !== had) draw(); };
+setInterval(tick, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+new ResizeObserver(draw).observe($('line'));
+clock(); draw(); ready = true;
+}
 </script>
-
 </body>
 </html>
